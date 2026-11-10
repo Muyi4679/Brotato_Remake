@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,41 +7,18 @@ using UnityEngine;
 /// 并在 Player 初始化时提供选中的角色数据。
 /// 若场景中未手动添加此脚本，会在首次使用时自动创建。
 /// </summary>
-public class CharacterSelectManager : MonoBehaviour
+public class CharacterSelectManager : MonoBaseManager<CharacterSelectManager>
 {
-    public static CharacterSelectManager Instance;
-
     [Tooltip("默认选中的角色 StatID，当玩家未选择时使用")]
     public string defaultCharacterID = "WellRounded";
 
     // 当前选中的角色 StatID（运行时）
     private string selectedCharacterID;
 
-    /// <summary>
-    /// 获取实例，若不存在则自动创建
-    /// </summary>
-    public static CharacterSelectManager GetOrCreateInstance()
+    // 单例初始化（由基类 Awake 在确认本实例唯一后调用）：初始化为默认角色。
+    // 场景中未挂载时，外部通过基类 GetOrCreateInstance() 懒创建
+    protected override void OnInit()
     {
-        if (Instance == null)
-        {
-            GameObject obj = new GameObject("CharacterSelectManager");
-            Instance = obj.AddComponent<CharacterSelectManager>();
-        }
-        return Instance;
-    }
-
-    private void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        else if (Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         // 初始化为默认角色
         selectedCharacterID = defaultCharacterID;
     }
@@ -85,7 +62,7 @@ public class CharacterSelectManager : MonoBehaviour
         var allData = CharacterDataManager.Instance.GetAllCharacterDatas();
         foreach (var data in allData)
         {
-            if (data is Stats_Player playerData)
+            if (data is Stats_Player playerData && !playerData.isShopOnly)
             {
                 result.Add(playerData);
             }

@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Cinemachine;
@@ -18,6 +18,28 @@ public class Player : MonoBehaviour
 
     public Stats_Player playerStats { get; set; }//玩家属性实例
     //string playerStatsRoute;//选择模式路径
+
+    // 商店换人后通知属性面板等 UI 刷新
+    public const string CharacterSwappedEvent = "OnPlayerCharacterSwapped";
+
+    // 获得道具后通知道具栏刷新
+    public const string ItemChangedEvent = "OnPlayerItemChanged";
+
+    // 商店买到的道具（按购买顺序，供左下角道具栏显示）
+    readonly List<Stats_ItemGoods> ownedItems = new List<Stats_ItemGoods>();
+
+    /// <summary>
+    /// 已拥有的道具列表（按购买顺序）
+    /// </summary>
+    public List<Stats_ItemGoods> OwnedItems { get { return ownedItems; } }
+
+    /// <summary>
+    /// 已累计的升级加成（只读），供存档系统序列化；恢复进度请用 RestoreState
+    /// </summary>
+    public IReadOnlyDictionary<UpgradeStatType, float> AccumulatedUpgrades { get { return accumulatedUpgrades; } }
+
+    // 本局已累计的升级加成（换角色时重新套用到新角色，避免换人丢失成长）
+    readonly Dictionary<UpgradeStatType, float> accumulatedUpgrades = new Dictionary<UpgradeStatType, float>();
 
     [HideInInspector]public float currentHealth;//当前血量
     bool dead = false;
@@ -134,14 +156,140 @@ public class Player : MonoBehaviour
         var playerMode = CharacterDataManager.Instance.GetCharacterDataByID(playerModeName) as Stats_Player;
         if (playerMode != null)
         {
-            playerStats = playerMode;
-            currentHealth = playerStats.maxHealth;
-            ApplyAppearance(playerMode);
+            LoadCharacter(playerMode, true);
             Debug.Log($"Player: 已加载角色 {playerModeName}，最大血量 {playerStats.maxHealth}");
         }
         else
         {
             Debug.LogError($"转换失败：StatID为 {playerModeName} 的SO文件不是 Stats_Player 类型");
+        }
+    }
+
+    /// <summary>
+    /// 商店购买角色商品后换人：保留本局已获得的升级加成，新角色满血登场。
+    /// 由 ShopManager 在角色商品生效时调用。
+    /// </summary>
+    public void SwapCharacter(Stats_Player newCharacter)
+    {
+        if (newCharacter == null) return;
+
+        LoadCharacter(newCharacter, false);
+        EventCenter.GetInstance().EventTrigger(CharacterSwappedEvent);
+        Debug.Log($"Player: 商店换人 → {newCharacter.StatID}，最大血量 {playerStats.maxHealth}");
+    }
+
+    /// <summary>
+    /// 加载角色数据：克隆 SO、套用已累计的升级加成并应用外观。
+    /// clearUpgrades=true 用于开局/重开，false 用于商店换人（保留成长）。
+    /// </summary>
+    void LoadCharacter(Stats_Player playerMode, bool clearUpgrades)
+    {
+        if (clearUpgrades)
+        {
+            accumulatedUpgrades.Clear();
+            ownedItems.Clear();
+            EventCenter.GetInstance().EventTrigger(ItemChangedEvent);
+        }
+
+        // 克隆一份 SO 再使用：升级系统会在运行时修改属性，
+        // 直接引用资产文件会把 .asset 数值改花（退出 Play 后残留），克隆体只存在于内存
+        playerStats = Instantiate(playerMode);
+        playerStats.StatID = playerMode.StatID;
+
+        // 换人后把之前获得的升级加成重新套用到新角色
+        foreach (var pair in accumulatedUpgrades)
+        {
+            AddStatValue(playerStats, pair.Key, pair.Value);
+        }
+
+        currentHealth = playerStats.maxHealth;// 换人满血，避免新角色以低血量登场
+        ApplyAppearance(playerMode);
+    }
+
+    /// <summary>
+    /// 应用一条升级词条加成（由 UpgradeManager 在玩家选卡时调用）。
+    /// 只修改克隆出来的 playerStats，不会污染原始 SO 资产。
+    /// </summary>
+    public void ApplyUpgradeStat(UpgradeStatType type, float value)
+    {
+        if (playerStats == null || value == 0f) return;
+
+        // 记录累计加成，商店换人时重新套用到新角色
+        accumulatedUpgrades.TryGetValue(type, out float oldValue);
+        accumulatedUpgrades[type] = oldValue + value;
+
+        AddStatValue(playerStats, type, value);
+
+        // 升最大生命的同时回补等量血量
+        if (type == UpgradeStatType.maxHealth)
+        {
+            currentHealth = Mathf.Min(currentHealth + value, playerStats.maxHealth);
+        }
+    }
+
+    /// <summary>
+    /// 商店购买道具：加成立即写入当前属性，并记录进背包供道具栏显示。
+    /// 加成同时进入累计字典，换角色时同样会重放；tier 决定加成放大倍数（I 级为 1 倍）。
+    /// </summary>
+    public void AddItem(Stats_ItemGoods item, int tier = 0)
+    {
+        if (item == null) return;
+
+        ownedItems.Add(item);
+
+        float multiplier = Stats_ItemGoods.TierValueMultiplier(tier);
+        if (item.statModifiers != null)
+        {
+            foreach (ItemStatModifier modifier in item.statModifiers)
+            {
+                if (modifier == null) continue;
+                ApplyUpgradeStat(modifier.statType, modifier.value * multiplier);
+            }
+        }
+
+        EventCenter.GetInstance().EventTrigger(ItemChangedEvent);
+        Debug.Log($"Player: 获得道具 {item.goodsName}（{WeaponBase.TierNames[Mathf.Clamp(tier, 0, WeaponBase.MaxTier)]} 级）");
+    }
+
+    /// <summary>
+    /// 把一条属性加成直接写入指定角色数据（不做累计记录，供换人时重放已获得的升级）
+    /// </summary>
+    void AddStatValue(Stats_Player stats, UpgradeStatType type, float value)
+    {
+        if (stats == null || value == 0f) return;
+
+        switch (type)
+        {
+            case UpgradeStatType.maxHealth:
+                stats.maxHealth += value;
+                break;
+            case UpgradeStatType.moveSpeed:
+                stats.moveSpeed += value;
+                break;
+            case UpgradeStatType.hpRegeneration:
+                stats.hpRegeneration += value;
+                break;
+            case UpgradeStatType.attackSpeed:
+                stats.attackSpeed += value;
+                break;
+            case UpgradeStatType.range:
+                stats.range += value;
+                break;
+            case UpgradeStatType.rangeMelee:
+                stats.rangeMelee += value;
+                break;
+            case UpgradeStatType.percentDamage:
+                stats.percentDamage += value;
+                break;
+            case UpgradeStatType.attackPower:
+                stats.attackPower += value;
+                break;
+            case UpgradeStatType.projectileSpeed:
+                stats.projectileSpeed += value;
+                break;
+            default:
+                Debug.LogWarning($"Player.AddStatValue：未处理的升级属性类型 {type}");
+                break;
         }
     }
 
@@ -187,6 +335,15 @@ public class Player : MonoBehaviour
 
     void Update()
     {
+        // 生命再生：波次进行中每秒恢复 hpRegeneration 点（升级词条"肺"）
+        if (!dead
+            && playerStats != null && playerStats.hpRegeneration > 0f
+            && currentHealth < playerStats.maxHealth
+            && LevelManager.Instance != null && LevelManager.Instance.IsWaveActive())
+        {
+            currentHealth = Mathf.Min(currentHealth + playerStats.hpRegeneration * Time.deltaTime, playerStats.maxHealth);
+        }
+
         if (canMove)
         {
             if (dead)
@@ -217,6 +374,45 @@ public class Player : MonoBehaviour
     void OnWaveStarted(Stats_Wave waveData)
     {
         ResetLocation();
+    }
+
+    /// <summary>
+    /// 从存档恢复玩家状态（角色、已拥有道具、累计升级、血量），供 SaveManager.LoadAndContinue 调用。
+    /// 内部复用 LoadCharacter：它会克隆角色 SO 并把 accumulatedUpgrades 重放到克隆体上，
+    /// 因此只需先填入存档的道具与升级，再正常加载即可完整还原属性。
+    /// </summary>
+    /// <param name="character">存档对应的角色资产</param>
+    /// <param name="items">已拥有道具列表</param>
+    /// <param name="upgrades">已累计升级加成</param>
+    /// <param name="health">存档时的当前血量</param>
+    public void RestoreState(Stats_Player character, List<Stats_ItemGoods> items,
+                             Dictionary<UpgradeStatType, float> upgrades, float health)
+    {
+        ownedItems.Clear();
+        accumulatedUpgrades.Clear();
+
+        if (items != null)
+        {
+            foreach (Stats_ItemGoods item in items)
+            {
+                if (item != null) ownedItems.Add(item);
+            }
+        }
+        if (upgrades != null)
+        {
+            foreach (var pair in upgrades)
+            {
+                accumulatedUpgrades[pair.Key] = pair.Value;
+            }
+        }
+
+        // clearUpgrades=false：保留刚填入的道具与升级，让 LoadCharacter 重放
+        LoadCharacter(character, false);
+
+        // LoadCharacter 会满血，覆盖回存档时的血量（血条 UI 每帧轮询 GetPlayerHealthInfo，无需事件）
+        currentHealth = Mathf.Clamp(health, 0f, playerStats != null ? playerStats.maxHealth : health);
+
+        EventCenter.GetInstance().EventTrigger(ItemChangedEvent);
     }
 
     private void ResetLocation()
@@ -329,12 +525,18 @@ public class Player : MonoBehaviour
     }
     #endregion
 
-    void Hit(float damage)
+    public void Hit(float damage)
     {
         // 旧的 Animator 受击动画（Player_Hit）已移除，改为全身白光闪烁
         PlayHitFlash();
+        AudioManager.PlaySfx("player_hurt");
 
         currentHealth=Mathf.Clamp(currentHealth-damage,0,playerStats.maxHealth);
+
+        // 玩家受伤反馈：明显震屏 + 短顿帧
+        PlayerFollow.Shake(0.22f, 0.2f);
+        HitStop.Play(0.05f);
+
         if (currentHealth <= 0)
         { Die(); }
     }
@@ -345,10 +547,11 @@ public class Player : MonoBehaviour
         {
             if (collision.gameObject.CompareTag("Enemy"))
             {
-                //撞到敌人则玩家受伤
+                //撞到敌人则玩家受伤，该敌人属于"撞死"而非被击杀，不掉落金钱
                 var enemy = collision.gameObject.GetComponent<Enemy>();
                 var damage = enemy.enemyStats.attackPower;
                 Hit(damage);
+                enemy.dropMoneyOnDeath = false;
                 enemy.Die();
             }
         }
@@ -373,9 +576,19 @@ public class Player : MonoBehaviour
     public void Die()
     {
         dead = true;
+        AudioManager.PlaySfx("game_over");
 
         //Call game failed
         EventCenter.GetInstance().EventTrigger("GameFailed");
+    }
+
+    /// <summary>
+    /// 结算面板"重新开始"：清除死亡状态并回满血，让玩家重新参战。
+    /// </summary>
+    public void ReviveForRestart()
+    {
+        dead = false;
+        if (playerStats != null) currentHealth = playerStats.maxHealth;
     }
 
     public PlayerHealthInfo GetPlayerHealthInfo()

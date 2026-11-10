@@ -1,15 +1,15 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
 public class ResManager :BaseManager<ResManager>
 {
-    //Í¬²½¼ÓÔØ×ÊÔ´
+    //åŒæ­¥åŠ è½½èµ„æº
     public T Load<T>(string name) where T : Object
     {
         T res = Resources.Load<T>(name);
-        //Èç¹û¶ÔÏóÊÇÒ»¸öGameObjectÀàĞÍµÄ ÎÒ°ÑËûÊµÀı»¯ºó ÔÙ·µ»Ø³öÈ¥ Íâ²¿ Ö±½ÓÊ¹ÓÃ¼´¿É
+        //å¦‚æœå¯¹è±¡æ˜¯ä¸€ä¸ªGameObjectç±»å‹çš„ æˆ‘æŠŠä»–å®ä¾‹åŒ–å å†è¿”å›å‡ºå» å¤–éƒ¨ ç›´æ¥ä½¿ç”¨å³å¯
         if (res is GameObject)
             return GameObject.Instantiate(res);
         else//TextAsset AudioClip
@@ -17,14 +17,14 @@ public class ResManager :BaseManager<ResManager>
     }
 
 
-    //Òì²½¼ÓÔØ×ÊÔ´
+    //å¼‚æ­¥åŠ è½½èµ„æº
     public void LoadAsync<T>(string name, UnityAction<T> callback) where T : Object
     {
-        //¿ªÆôÒì²½¼ÓÔØµÄĞ­³Ì
+        //å¼€å¯å¼‚æ­¥åŠ è½½çš„åç¨‹
         MonoManager.GetInstance().StartCoroutine(ReallyLoadAsync(name, callback));
     }
 
-    //ÕæÕıµÄĞ­Í¬³ÌĞòº¯Êı  ÓÃÓÚ ¿ªÆôÒì²½¼ÓÔØ¶ÔÓ¦µÄ×ÊÔ´
+    //çœŸæ­£çš„ååŒç¨‹åºå‡½æ•°  ç”¨äº å¼€å¯å¼‚æ­¥åŠ è½½å¯¹åº”çš„èµ„æº
     private IEnumerator ReallyLoadAsync<T>(string name, UnityAction<T> callback) where T : Object
     {
         ResourceRequest r = Resources.LoadAsync<T>(name);

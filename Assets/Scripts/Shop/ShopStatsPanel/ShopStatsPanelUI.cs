@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,7 +16,17 @@ public class ShopStatsPanelUI : MonoBehaviour
 
     private void Awake() => CollectRows();
 
-    private void OnEnable() => RefreshStats();
+    private void OnEnable()
+    {
+        // 商店换人后立即刷新属性面板（面板打开着，仅 OnEnable 刷新不够）
+        EventCenter.GetInstance().AddEventListener(Player.CharacterSwappedEvent, RefreshStats);
+        RefreshStats();
+    }
+
+    private void OnDisable()
+    {
+        EventCenter.GetInstance().RemoveEventListener(Player.CharacterSwappedEvent, RefreshStats);
+    }
 
     //收集 Rows 下所有 Row_ 开头的属性行
     private void CollectRows()
@@ -72,6 +82,8 @@ public class ShopStatsPanelUI : MonoBehaviour
             case StatType.range: return stats.range;
             case StatType.projectileSpeed: return stats.projectileSpeed;
             case StatType.moveSpeed: return stats.moveSpeed;
+            case StatType.hpRegeneration: return stats.hpRegeneration;
+            case StatType.percentDamage: return stats.percentDamage;
             default: return 0f;
         }
     }

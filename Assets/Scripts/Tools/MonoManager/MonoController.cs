@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -17,7 +17,7 @@ public class MonoController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        updateEvent?.Invoke();//²»µÈÓÚnullÊ±µ÷ÓÃ
+        updateEvent?.Invoke();//ä¸ç­‰äºnullæ—¶è°ƒç”¨
     }
 
     void FixedUpdate()
@@ -26,7 +26,7 @@ public class MonoController : MonoBehaviour
     }
 
     /// <summary>
-    /// ¸øÍâ²¿Ìá¹©µÄ Ìí¼ÓÖ¡¸üĞÂÊÂ¼şµÄº¯Êı
+    /// ç»™å¤–éƒ¨æä¾›çš„ æ·»åŠ å¸§æ›´æ–°äº‹ä»¶çš„å‡½æ•°
     /// </summary>
     /// <param name="fun"></param>
     public void AddUpdateListener(UnityAction fun)
@@ -35,7 +35,7 @@ public class MonoController : MonoBehaviour
     }
 
     /// <summary>
-    /// Ìá¹©¸øÍâ²¿ ÓÃÓÚÒÆ³ıÖ¡¸üĞÂÊÂ¼şº¯Êı
+    /// æä¾›ç»™å¤–éƒ¨ ç”¨äºç§»é™¤å¸§æ›´æ–°äº‹ä»¶å‡½æ•°
     /// </summary>
     /// <param name="fun"></param>
     public void RemoveUpdateListener(UnityAction fun)

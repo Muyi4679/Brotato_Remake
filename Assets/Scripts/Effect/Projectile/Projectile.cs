@@ -1,4 +1,4 @@
-using System.Collections;
+锘縰sing System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,8 +7,8 @@ public class Projectile : MonoBehaviour
     protected Rigidbody2D rb;
     protected Collider2D col;
 
-    public float lifeTime;//生命周期
-    public int attackPower;//子弹的攻击力
+    public float lifeTime;//鐢熷懡鍛ㄦ湡
+    public int attackPower;//瀛愬脊鐨勬敾鍑诲姏
 
     #region ----Unity Functions----
     protected virtual void Awake()

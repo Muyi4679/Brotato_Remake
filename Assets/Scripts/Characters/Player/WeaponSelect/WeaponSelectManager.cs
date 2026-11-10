@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,10 +9,8 @@ using UnityEngine;
 /// 以后新增武器只需在该目录下添加对应的 Stats_Goods 资产（goodItemClass 设为 Weapon）即可。
 /// 若场景中未手动添加此脚本，会在首次使用时自动创建。
 /// </summary>
-public class WeaponSelectManager : MonoBehaviour
+public class WeaponSelectManager : MonoBaseManager<WeaponSelectManager>
 {
-    public static WeaponSelectManager Instance;
-
     [Tooltip("开局最多可选择几把武器")]
     public int maxSelectCount = 1;
 
@@ -25,31 +23,10 @@ public class WeaponSelectManager : MonoBehaviour
     // 当前选中的武器
     private List<Stats_Goods> selectedWeapons = new List<Stats_Goods>();
 
-    /// <summary>
-    /// 获取实例，若不存在则自动创建
-    /// </summary>
-    public static WeaponSelectManager GetOrCreateInstance()
+    // 单例初始化（由基类 Awake 在确认本实例唯一后调用）：加载武器池。
+    // 场景中未挂载时，外部通过基类 GetOrCreateInstance() 懒创建
+    protected override void OnInit()
     {
-        if (Instance == null)
-        {
-            GameObject obj = new GameObject("WeaponSelectManager");
-            Instance = obj.AddComponent<WeaponSelectManager>();
-        }
-        return Instance;
-    }
-
-    private void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        else if (Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         LoadWeaponPool();
     }
 

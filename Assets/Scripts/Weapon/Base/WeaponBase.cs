@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -18,6 +18,127 @@ public class WeaponBase : MonoBehaviour//武器基类，挂载到武器上（子
     protected Animator anim;
 
     protected bool canMove;
+
+    // 只读属性：供商店面板等外部系统读取武器数值，字段本身仍保持 protected 不被随意修改
+    public float FireDistance => fireDistance;
+    public float FireRate => fireRate;
+
+    #region 档位（合成升级）
+    [Header("档位（合成升级）")]
+    [Tooltip("当前档位：0=I级，1=II级，2=III级，3=IV级（封顶）。两把同款同档可合成为高一档")]
+    [SerializeField, Range(0, 3)] protected int tier = 0;
+    [Tooltip("各档位对应的购买价格（与商店售价一致），长度固定 4。回收返还当前档位价格的 25%")]
+    public int[] tierPrices = new int[4];
+
+    public static readonly string[] TierNames = { "I", "II", "III", "IV" };
+    public const int MaxTier = 3;
+
+    // 档位配色（对齐原版《土豆兄弟》：I 白、II 蓝、III 紫、IV 红）。
+    // 商店武器槽边框与武器详情面板的等级文字都用这套颜色，一眼就能看出武器档位。
+    public static readonly Color[] TierColors =
+    {
+        new Color(0.88f, 0.90f, 0.93f, 1f), // I 白
+        new Color(0.30f, 0.60f, 1.00f, 1f), // II 蓝
+        new Color(0.72f, 0.42f, 0.98f, 1f), // III 紫
+        new Color(0.95f, 0.30f, 0.28f, 1f), // IV 红
+    };
+
+    public static Color GetTierColor(int t)
+    {
+        return TierColors[Mathf.Clamp(t, 0, MaxTier)];
+    }
+
+    public int Tier => tier;
+    public string TierName => TierNames[Mathf.Clamp(tier, 0, MaxTier)];
+
+    // 当前档位的价格（用于回收折算）
+    public int CurrentTierPrice
+    {
+        get
+        {
+            if (tierPrices == null || tierPrices.Length != 4) return 0;
+            return tierPrices[Mathf.Clamp(tier, 0, MaxTier)];
+        }
+    }
+
+    /// <summary>
+    /// 指定档位的购买价格（商店按档位上架时用来定售价）。未配置档位价格时返回 0。
+    /// </summary>
+    public int GetTierPrice(int t)
+    {
+        if (tierPrices == null || tierPrices.Length != 4) return 0;
+        return tierPrices[Mathf.Clamp(t, 0, MaxTier)];
+    }
+
+    // 回收返还金额 = 当前档位价格的 25%，向下取整，至少 1
+    public int RecycleRefund => Mathf.Max(1, Mathf.FloorToInt(CurrentTierPrice * 0.25f));
+
+    /// <summary>
+    /// 设置档位并应用该档位的数值（合成升档、从对象池取出重置时调用）
+    /// </summary>
+    public void SetTier(int newTier)
+    {
+        tier = Mathf.Clamp(newTier, 0, MaxTier);
+        ApplyTierStats();
+    }
+
+    /// <summary>
+    /// 把当前档位的数值写入武器字段。子类按各自差异化维度（弹数/穿透/扇形等）覆写；
+    /// 数组未配置（长度不为 4）时跳过对应字段，保持预制体上的原值。
+    /// </summary>
+    protected virtual void ApplyTierStats()
+    {
+    }
+    #endregion
+
+    #region 玩家属性加成（升级词条生效入口）
+    Player cachedPlayer;
+    protected Player CachedPlayer
+    {
+        get
+        {
+            if (cachedPlayer == null) cachedPlayer = FindObjectOfType<Player>();
+            return cachedPlayer;
+        }
+    }
+
+    // 玩家范围词条给本武器的加成：远程读"远程攻击范围"，近战在子类里改读"近战攻击范围"
+    protected virtual float PlayerRangeBonus
+    {
+        get
+        {
+            var ps = CachedPlayer != null ? CachedPlayer.playerStats : null;
+            return ps != null ? ps.range : 0f;
+        }
+    }
+
+    // 实际索敌/攻击范围 = 武器自带射程 + 玩家范围词条加成
+    protected float EffectiveFireDistance
+    {
+        get { return fireDistance + PlayerRangeBonus; }
+    }
+
+    // 实际攻击间隔 = 武器自带间隔 / (1 + 玩家 attackSpeed)（升级词条"反射"，0.1 = 攻速 +10%）
+    protected float EffectiveFireRate
+    {
+        get
+        {
+            var ps = CachedPlayer != null ? CachedPlayer.playerStats : null;
+            float mul = 1f + (ps != null ? ps.attackSpeed : 0f);
+            return Mathf.Max(0.05f, fireRate / mul);
+        }
+    }
+
+    // 伤害倍率 = 1 + 玩家 percentDamage（升级词条"三头肌"，近战远程通吃）
+    protected float DamageMultiplier
+    {
+        get
+        {
+            var ps = CachedPlayer != null ? CachedPlayer.playerStats : null;
+            return 1f + (ps != null ? ps.percentDamage : 0f);
+        }
+    }
+    #endregion
 
     #region 编辑器可视化
     [Header("编辑器可视化")]
@@ -129,15 +250,29 @@ public class WeaponBase : MonoBehaviour//武器基类，挂载到武器上（子
     protected virtual void FindCloseEnemy()//寻找攻击范围内的敌人
     {
         List<Enemy> activeEnemies = EnemyManager.Instance.GetActiveEnemies();
-        if (closestEnemy != null && !activeEnemies.Contains(closestEnemy))
-        {
-            closestEnemy = null;
-        }
+
+        // 每帧重新以射程为基准找最近敌人：
+        // 若场上没有敌人 / 所有敌人都超出射程，则 closestEnemy 置空，武器停止开火。
+        // 否则会出现“敌人走出射程后武器仍朝着原方向不断射击”的问题。
+        closestEnemy = null;
+        closestDistance = EffectiveFireDistance;
+        float closestSqrDistance = closestDistance * closestDistance;
+
         foreach (Enemy enemy in activeEnemies)
         {
-            float distance = Vector2.Distance(transform.position,enemy.transform.position);
-            if (distance < closestDistance)
+            if (enemy == null) continue;
+
+            // 已被回收进对象池（未激活）或血量归零（已死亡但还没从存活列表移除）的敌人不再作为目标。
+            // 敌人死亡后对象只是 SetActive(false) 回池，引用并不为 null；若不排除，
+            // 武器会继续朝尸体所在位置开火，表现为"场上没敌人还在射击"。
+            if (!enemy.isActiveAndEnabled) continue;
+            if (enemy.currentHealth <= 0f) continue;
+
+            float sqrDistance = ((Vector2)(enemy.transform.position - transform.position)).sqrMagnitude;
+            if (sqrDistance < closestSqrDistance)
             {
+                closestSqrDistance = sqrDistance;
+                closestDistance = Mathf.Sqrt(sqrDistance);
                 closestEnemy = enemy;
             }
         }

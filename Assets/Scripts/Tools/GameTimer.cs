@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -33,7 +33,9 @@ public class GameTimer : MonoBehaviour
             }
             else
             {
-                TimerManager.Instance.RemoveTimer(this);
+                // 退出播放时 TimerManager 可能已为 null，判空后再回收
+                if (TimerManager.Instance != null)
+                    TimerManager.Instance.RemoveTimer(this);
             }
         }
     }

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6422e2ec40dd68b4e93380c53371aa24, type: 3}
+  m_Name: LaserGun
+  m_EditorClassIdentifier: 
+  goodsName: "\u6FC0\u5149\u67AA"
+  goodsPrice: 10
+  goodItemClass: 0
+  goodsIconImage: {fileID: 21300000, guid: e997244c4de94f6458653513ed1ae3dd, type: 3}
+  goodsGameObject: {fileID: 4008179324540089621, guid: 806c19c5c172d53449532b630113307f, type: 3}
+  description: "\u5347\u5230 III \u7ea7\u540e\u5b50\u5f39\u5f00\u59cb\u5177\u5907\u8d2f\u901a"

@@ -1,12 +1,12 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class InputManager :BaseManager<InputManager>
 {
-    private bool isStart = false;
+    private bool isStart = true;
     /// <summary>
-    /// ¹¹Ôìº¯ÊıÖĞ Ìí¼ÓUpdata¼àÌı
+    /// æ„é€ å‡½æ•°ä¸­ æ·»åŠ Updataç›‘å¬
     /// </summary>
     public InputManager()
     {
@@ -14,7 +14,7 @@ public class InputManager :BaseManager<InputManager>
     }
 
     /// <summary>
-    /// ÊÇ·ñ¿ªÆô»ò¹Ø±Õ ÎÒµÄÊäÈë¼ì²â
+    /// æ˜¯å¦å¼€å¯æˆ–å…³é—­ æˆ‘çš„è¾“å…¥æ£€æµ‹
     /// </summary>
     public void StartOrEndCheck(bool isOpen)
     {
@@ -22,22 +22,22 @@ public class InputManager :BaseManager<InputManager>
     }
 
     /// <summary>
-    /// ÓÃÀ´¼ì²â°´¼üÌ§Æğ°´ÏÂ ·Ö·¢ÊÂ¼şµÄ
+    /// ç”¨æ¥æ£€æµ‹æŒ‰é”®æŠ¬èµ·æŒ‰ä¸‹ åˆ†å‘äº‹ä»¶çš„
     /// </summary>
     /// <param name="key"></param>
     private void CheckKeyCode(KeyCode key)
     {
-        //ÊÂ¼şÖĞĞÄÄ£¿é ·Ö·¢°´ÏÂÌ§ÆğÊÂ¼ş
+        //äº‹ä»¶ä¸­å¿ƒæ¨¡å— åˆ†å‘æŒ‰ä¸‹æŠ¬èµ·äº‹ä»¶
         if (Input.GetKeyDown(key))
-            EventCenter.GetInstance().EventTrigger("Ä³¼ü°´ÏÂ", key);
-        //ÊÂ¼şÖĞĞÄÄ£¿é ·Ö·¢°´ÏÂÌ§ÆğÊÂ¼ş
+            EventCenter.GetInstance().EventTrigger("æŸé”®æŒ‰ä¸‹", key);
+        //äº‹ä»¶ä¸­å¿ƒæ¨¡å— åˆ†å‘æŒ‰ä¸‹æŠ¬èµ·äº‹ä»¶
         if (Input.GetKeyUp(key))
-            EventCenter.GetInstance().EventTrigger("Ä³¼üÌ§Æğ", key);
+            EventCenter.GetInstance().EventTrigger("æŸé”®æŠ¬èµ·", key);
     }
 
     private void MyUpdate()
     {
-        //Ã»ÓĞ¿ªÆôÊäÈë¼ì²â ¾Í²»È¥¼ì²â Ö±½Óreturn
+        //æ²¡æœ‰å¼€å¯è¾“å…¥æ£€æµ‹ å°±ä¸å»æ£€æµ‹ ç›´æ¥return
         if (!isStart)
             return;
 
@@ -45,5 +45,6 @@ public class InputManager :BaseManager<InputManager>
         CheckKeyCode(KeyCode.S);
         CheckKeyCode(KeyCode.A);
         CheckKeyCode(KeyCode.D);
+        CheckKeyCode(KeyCode.Escape);
     }
 }

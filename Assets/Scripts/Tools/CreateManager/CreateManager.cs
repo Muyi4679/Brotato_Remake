@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System;
@@ -6,11 +6,11 @@ using UnityEngine.Events;
 
 public class CreateManager : BaseManager<CreateManager>
 {
-    #region Éú³É×Óµ¯
+    #region ç”Ÿæˆå­å¼¹
     /// <summary>
-    /// ´«ÈëÔ¤ÖÆÌåÂ·¾¶£¬Éú³ÉÒ»¸ö³¯Ö¸¶¨·½ÏòÔÈËÙÖ±ÏßÔË¶¯µÄ×Óµ¯
+    /// ä¼ å…¥é¢„åˆ¶ä½“è·¯å¾„ï¼Œç”Ÿæˆä¸€ä¸ªæœæŒ‡å®šæ–¹å‘åŒ€é€Ÿç›´çº¿è¿åŠ¨çš„å­å¼¹
     /// </summary>
-    /// <param name="speedDirecition">ËÙ¶È·½Ïò</param>
+    /// <param name="speedDirecition">é€Ÿåº¦æ–¹å‘</param>
     public void CreateBullet(string bulletName, string bulletpath, Vector3 location, Vector3 speedDirecition, UnityAction<GameObject> callback)
     {
         DirectlyMoveProjectile proBullet;
@@ -24,7 +24,7 @@ public class CreateManager : BaseManager<CreateManager>
                     proBullet.GiveBulletSpeed(speedDirecition);
                 }
                 else
-                { Debug.LogError($"BulletManager£º{bulletName}ÕÒ²»µ½ÏàÓ¦½Å±¾£¬ÇëÖØĞÂÅäÖÃ£¡"); }
+                { Debug.LogError($"BulletManagerï¼š{bulletName}æ‰¾ä¸åˆ°ç›¸åº”è„šæœ¬ï¼Œè¯·é‡æ–°é…ç½®ï¼"); }
                 callback(bullet);
 
             });
@@ -41,7 +41,7 @@ public class CreateManager : BaseManager<CreateManager>
                     proBullet.GiveBulletSpeed(speedDirecition);
                 }
                 else
-                { Debug.LogError($"BulletManager£º{bulletName}ÕÒ²»µ½ÏàÓ¦½Å±¾£¬ÇëÖØĞÂÅäÖÃ£¡"); }
+                { Debug.LogError($"BulletManagerï¼š{bulletName}æ‰¾ä¸åˆ°ç›¸åº”è„šæœ¬ï¼Œè¯·é‡æ–°é…ç½®ï¼"); }
                 callback(bullet);
 
             });
@@ -49,7 +49,7 @@ public class CreateManager : BaseManager<CreateManager>
         }
     }
     /// <summary>
-    /// Ö±½Ó´«ÈëÔ¤ÖÆÌåGameObject£¬Éú³ÉÒ»¸ö³¯Ö¸¶¨·½ÏòÔÈËÙÖ±ÏßÔË¶¯µÄ×Óµ¯
+    /// ç›´æ¥ä¼ å…¥é¢„åˆ¶ä½“GameObjectï¼Œç”Ÿæˆä¸€ä¸ªæœæŒ‡å®šæ–¹å‘åŒ€é€Ÿç›´çº¿è¿åŠ¨çš„å­å¼¹
     /// </summary>
     /// <param name="bulletGameObject"></param>
 
@@ -66,7 +66,7 @@ public class CreateManager : BaseManager<CreateManager>
                     proBullet.GiveBulletSpeed(speedDirecition);
                 }
                 else
-                { Debug.LogError($"BulletManager£º{bulletName}ÕÒ²»µ½ÏàÓ¦½Å±¾£¬ÇëÖØĞÂÅäÖÃ£¡"); }
+                { Debug.LogError($"BulletManagerï¼š{bulletName}æ‰¾ä¸åˆ°ç›¸åº”è„šæœ¬ï¼Œè¯·é‡æ–°é…ç½®ï¼"); }
                 callback(bullet);
 
             });
@@ -83,7 +83,7 @@ public class CreateManager : BaseManager<CreateManager>
                     proBullet.GiveBulletSpeed(speedDirecition);
                 }
                 else
-                { Debug.LogError($"BulletManager£º{bulletName}ÕÒ²»µ½ÏàÓ¦½Å±¾£¬ÇëÖØĞÂÅäÖÃ£¡"); }
+                { Debug.LogError($"BulletManagerï¼š{bulletName}æ‰¾ä¸åˆ°ç›¸åº”è„šæœ¬ï¼Œè¯·é‡æ–°é…ç½®ï¼"); }
                 callback(bullet);
 
             });
@@ -92,9 +92,9 @@ public class CreateManager : BaseManager<CreateManager>
     }
     #endregion
 
-    #region ÆÕÍ¨Éú³É
+    #region æ™®é€šç”Ÿæˆ
     /// <summary>
-    /// ´«ÈëÂ·¾¶Éú³ÉÎïÌå
+    /// ä¼ å…¥è·¯å¾„ç”Ÿæˆç‰©ä½“
     /// </summary>
 
     public void Create(string gameObjectName, string path, Vector3 location,UnityAction<GameObject> callback) 

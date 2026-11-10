@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6422e2ec40dd68b4e93380c53371aa24, type: 3}
+  m_Name: DoubleBarrelShotgun
+  m_EditorClassIdentifier: 
+  goodsName: "\u53CC\u7BA1\u9730\u5F39\u67AA"
+  goodsPrice: 22
+  goodItemClass: 0
+  goodsIconImage: {fileID: 21300000, guid: 9a4343cf3e784d149a0e62e337a39d0c, type: 3}
+  goodsGameObject: {fileID: 200000, guid: 1a2b3c4d5e6f708192a3b4c5d6e7f804, type: 3}
+  description: "\u4e00\u6b21\u5c04\u51fa 5 \u53d1\u5b50\u5f39\uff0c\u5448\u6247\u5f62\u6563\u5f00\uff0c\u8ddd\u79bb\u8d8a\u8fdc\u8d8a\u5206\u6563"

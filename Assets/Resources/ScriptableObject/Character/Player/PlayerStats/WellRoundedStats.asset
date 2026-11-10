@@ -16,9 +16,10 @@ MonoBehaviour:
   currentHealth: 15
   maxHealth: 30
   attackPower: 30
-  attackSpeed: 1
-  range: 200
+  attackSpeed: 0
+  range: 2
   projectileSpeed: 5
   moveSpeed: 6
   iconPath: ArtRes/Characters/Player/Characters/well_rounded/well_rounded_icon
   appearancePath: ArtRes/Characters/Player/Characters/well_rounded/well_rounded_full
+  displayName: "\u5168\u80FD\u8005"

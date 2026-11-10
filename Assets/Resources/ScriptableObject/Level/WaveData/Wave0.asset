@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   waveNumber: 0
   waveDuration: 20
-  maxEnemiesCount: 10
-  spawnInterval: 3
+  maxEnemiesCount: 14
+  spawnInterval: 6
   spawnCountPerTick: 1
-  shineTime: 3
+  shineTime: 2
   waveDescription: "\u8FCE\u51FB\u5C0F\u578B\u654C\u4EBA"
   isEliteWave: 0
   isBossWave: 0
+  shopRefreshPrice: 2
   enemyPool:
-  - {fileID: 11400000, guid: 4aba41be629b10148965ce5cca89dce9, type: 2}
+  - {fileID: 11400000, guid: ae855af8141629749bc684d3f4c13484, type: 2}

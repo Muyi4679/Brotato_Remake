@@ -1,9 +1,9 @@
-using System.Collections;
+锘縰sing System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class Stats_Character : ScriptableObject
 {
-    //标识
-    public string StatID;//角色数据ID
+    //鏍囪瘑
+    public string StatID;//瑙掕壊鏁版嵁ID
 }

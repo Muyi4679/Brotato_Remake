@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,7 +10,7 @@ public abstract class EventInfoBase
 
 }
 
-#region ActionÎ¯ÍĞ(ÎŞ·µ»ØÖµ)
+#region Actionå§”æ‰˜(æ— è¿”å›å€¼)
 public class EventInfo<T,Y> : EventInfoBase
 {
     public UnityAction<T,Y> actions;
@@ -42,7 +42,7 @@ public class EventInfo : EventInfoBase
 }
 #endregion
 
-#region FuncÎ¯ÍĞ(ÓĞ·µ»ØÖµ)
+#region Funcå§”æ‰˜(æœ‰è¿”å›å€¼)
 public class EventInfoFunc<Treturn> : EventInfoBase 
 {
     public Func<Treturn> funcs;
@@ -76,20 +76,20 @@ public class EventInfoFunc<T, Y, Treturn> : EventInfoBase
 
 public class EventCenter : BaseManager<EventCenter>
 {
-    //key ¡ª¡ª ÊÂ¼şµÄÃû×Ö£¨±ÈÈç£º¹ÖÎïËÀÍö£¬Íæ¼ÒËÀÍö£¬Í¨¹Ø µÈµÈ£©
-    //value ¡ª¡ª ¶ÔÓ¦µÄÊÇ ¼àÌıÕâ¸öÊÂ¼ş ¶ÔÓ¦µÄÎ¯ÍĞº¯ÊıÃÇ
+    //key â€”â€” äº‹ä»¶çš„åå­—ï¼ˆæ¯”å¦‚ï¼šæ€ªç‰©æ­»äº¡ï¼Œç©å®¶æ­»äº¡ï¼Œé€šå…³ ç­‰ç­‰ï¼‰
+    //value â€”â€” å¯¹åº”çš„æ˜¯ ç›‘å¬è¿™ä¸ªäº‹ä»¶ å¯¹åº”çš„å§”æ‰˜å‡½æ•°ä»¬
     private Dictionary<string, EventInfoBase> eventDic = new Dictionary<string, EventInfoBase>();
 
     #region ActionAddEvent
     public void AddEventListener<T, Y>(string name, UnityAction<T,Y> action)
     {
-        //ÓĞÃ»ÓĞ¶ÔÓ¦µÄÊÂ¼ş¼àÌı
-        //ÓĞµÄÇé¿ö
+        //æœ‰æ²¡æœ‰å¯¹åº”çš„äº‹ä»¶ç›‘å¬
+        //æœ‰çš„æƒ…å†µ
         if (eventDic.ContainsKey(name))
         {
             (eventDic[name] as EventInfo<T, Y>).actions += action;
         }
-        //Ã»ÓĞµÄÇé¿ö
+        //æ²¡æœ‰çš„æƒ…å†µ
         else
         {
             eventDic.Add(name, new EventInfo<T, Y>(action));
@@ -97,19 +97,19 @@ public class EventCenter : BaseManager<EventCenter>
     }
 
     /// <summary>
-    /// ¼àÌıÓĞÒ»¸ö²ÎÊıµÄÊÂ¼ş
+    /// ç›‘å¬æœ‰ä¸€ä¸ªå‚æ•°çš„äº‹ä»¶
     /// </summary>
-    /// <param name="name">ÊÂ¼şµÄÃû×Ö</param>
-    /// <param name="action">×¼±¸ÓÃÀ´´¦ÀíÊÂ¼ş µÄÎ¯ÍĞº¯Êı</param>
+    /// <param name="name">äº‹ä»¶çš„åå­—</param>
+    /// <param name="action">å‡†å¤‡ç”¨æ¥å¤„ç†äº‹ä»¶ çš„å§”æ‰˜å‡½æ•°</param>
     public void AddEventListener<T>(string name, UnityAction<T> action)
     {
-        //ÓĞÃ»ÓĞ¶ÔÓ¦µÄÊÂ¼ş¼àÌı
-        //ÓĞµÄÇé¿ö
+        //æœ‰æ²¡æœ‰å¯¹åº”çš„äº‹ä»¶ç›‘å¬
+        //æœ‰çš„æƒ…å†µ
         if (eventDic.ContainsKey(name))
         {
             (eventDic[name] as EventInfo<T>).actions += action;
         }
-        //Ã»ÓĞµÄÇé¿ö
+        //æ²¡æœ‰çš„æƒ…å†µ
         else
         {
             eventDic.Add(name, new EventInfo<T>(action));
@@ -117,19 +117,19 @@ public class EventCenter : BaseManager<EventCenter>
     }
 
     /// <summary>
-    /// ¼àÌı²»ĞèÒª²ÎÊı´«µİµÄÊÂ¼ş
+    /// ç›‘å¬ä¸éœ€è¦å‚æ•°ä¼ é€’çš„äº‹ä»¶
     /// </summary>
     /// <param name="name"></param>
     /// <param name="action"></param>
     public void AddEventListener(string name, UnityAction action)
     {
-        //ÓĞÃ»ÓĞ¶ÔÓ¦µÄÊÂ¼ş¼àÌı
-        //ÓĞµÄÇé¿ö
+        //æœ‰æ²¡æœ‰å¯¹åº”çš„äº‹ä»¶ç›‘å¬
+        //æœ‰çš„æƒ…å†µ
         if (eventDic.ContainsKey(name))
         {
             (eventDic[name] as EventInfo).actions += action;
         }
-        //Ã»ÓĞµÄÇé¿ö
+        //æ²¡æœ‰çš„æƒ…å†µ
         else
         {
             eventDic.Add(name, new EventInfo(action));
@@ -139,18 +139,18 @@ public class EventCenter : BaseManager<EventCenter>
 
     #region FuncAddEvent
     /// <summary>
-    /// ·µ»ØÖµÊÇEventReturnDataÀà£¬Ëü°ü¹ü×ÅÕæÕıµÄ·µ»ØĞèÇóTreturn£¬ºÍ±êÊ¶ÂëSourceId
+    /// è¿”å›å€¼æ˜¯EventReturnDataç±»ï¼Œå®ƒåŒ…è£¹ç€çœŸæ­£çš„è¿”å›éœ€æ±‚Treturnï¼Œå’Œæ ‡è¯†ç SourceId
     /// </summary>
 
     public void AddEventListenerFunc<Treturn>(string name,Func<EventReturnData<Treturn>> func) 
     {
-        //ÓĞÃ»ÓĞ¶ÔÓ¦µÄÊÂ¼ş¼àÌı
-        //ÓĞµÄÇé¿ö
+        //æœ‰æ²¡æœ‰å¯¹åº”çš„äº‹ä»¶ç›‘å¬
+        //æœ‰çš„æƒ…å†µ
         if (eventDic.ContainsKey(name))
         {
             (eventDic[name] as EventInfoFunc<EventReturnData<Treturn>>).funcs += func;
         }
-        //Ã»ÓĞµÄÇé¿ö
+        //æ²¡æœ‰çš„æƒ…å†µ
         else
         {
             eventDic.Add(name, new EventInfoFunc<EventReturnData<Treturn>>(func));
@@ -160,13 +160,13 @@ public class EventCenter : BaseManager<EventCenter>
 
     public void AddEventListenerFunc<T,Treturn>(string name, Func<T, EventReturnData<Treturn>> func)
     {
-        //ÓĞÃ»ÓĞ¶ÔÓ¦µÄÊÂ¼ş¼àÌı
-        //ÓĞµÄÇé¿ö
+        //æœ‰æ²¡æœ‰å¯¹åº”çš„äº‹ä»¶ç›‘å¬
+        //æœ‰çš„æƒ…å†µ
         if (eventDic.ContainsKey(name))
         {
             (eventDic[name] as EventInfoFunc<T, EventReturnData<Treturn>>).funcs += func;
         }
-        //Ã»ÓĞµÄÇé¿ö
+        //æ²¡æœ‰çš„æƒ…å†µ
         else
         {
             eventDic.Add(name, new EventInfoFunc<T, EventReturnData<Treturn>>(func));
@@ -182,10 +182,10 @@ public class EventCenter : BaseManager<EventCenter>
     }
 
     /// <summary>
-    /// ÒÆ³ı¶ÔÓ¦µÄÊÂ¼ş¼àÌı
+    /// ç§»é™¤å¯¹åº”çš„äº‹ä»¶ç›‘å¬
     /// </summary>
-    /// <param name="name">ÊÂ¼şµÄÃû×Ö</param>
-    /// <param name="action">¶ÔÓ¦Ö®Ç°Ìí¼ÓµÄÎ¯ÍĞº¯Êı</param>
+    /// <param name="name">äº‹ä»¶çš„åå­—</param>
+    /// <param name="action">å¯¹åº”ä¹‹å‰æ·»åŠ çš„å§”æ‰˜å‡½æ•°</param>
     public void RemoveEventListener<T>(string name, UnityAction<T> action)
     {
         if (eventDic.ContainsKey(name))
@@ -193,7 +193,7 @@ public class EventCenter : BaseManager<EventCenter>
     }
 
     /// <summary>
-    /// ÒÆ³ı²»ĞèÒª²ÎÊıµÄÊÂ¼ş
+    /// ç§»é™¤ä¸éœ€è¦å‚æ•°çš„äº‹ä»¶
     /// </summary>
     /// <param name="name"></param>
     /// <param name="action"></param>
@@ -221,8 +221,8 @@ public class EventCenter : BaseManager<EventCenter>
     #region ActionEventTrigger
     public void EventTrigger<T,Y>(string name, T info,Y info2)
     {
-        //ÓĞÃ»ÓĞ¶ÔÓ¦µÄÊÂ¼ş¼àÌı
-        //ÓĞµÄÇé¿ö
+        //æœ‰æ²¡æœ‰å¯¹åº”çš„äº‹ä»¶ç›‘å¬
+        //æœ‰çš„æƒ…å†µ
         if (eventDic.ContainsKey(name))
         {
             //eventDic[name]();
@@ -233,13 +233,13 @@ public class EventCenter : BaseManager<EventCenter>
     }
 
     /// <summary>
-    /// ÊÂ¼ş´¥·¢
+    /// äº‹ä»¶è§¦å‘
     /// </summary>
-    /// <param name="name">ÄÄÒ»¸öÃû×ÖµÄÊÂ¼ş´¥·¢ÁË</param>
+    /// <param name="name">å“ªä¸€ä¸ªåå­—çš„äº‹ä»¶è§¦å‘äº†</param>
     public void EventTrigger<T>(string name, T info)
     {
-        //ÓĞÃ»ÓĞ¶ÔÓ¦µÄÊÂ¼ş¼àÌı
-        //ÓĞµÄÇé¿ö
+        //æœ‰æ²¡æœ‰å¯¹åº”çš„äº‹ä»¶ç›‘å¬
+        //æœ‰çš„æƒ…å†µ
         if (eventDic.ContainsKey(name))
         {
             //eventDic[name]();
@@ -250,13 +250,13 @@ public class EventCenter : BaseManager<EventCenter>
     }
 
     /// <summary>
-    /// ÊÂ¼ş´¥·¢£¨²»ĞèÒª²ÎÊıµÄ£©
+    /// äº‹ä»¶è§¦å‘ï¼ˆä¸éœ€è¦å‚æ•°çš„ï¼‰
     /// </summary>
     /// <param name="name"></param>
     public void EventTrigger(string name)
     {
-        //ÓĞÃ»ÓĞ¶ÔÓ¦µÄÊÂ¼ş¼àÌı
-        //ÓĞµÄÇé¿ö
+        //æœ‰æ²¡æœ‰å¯¹åº”çš„äº‹ä»¶ç›‘å¬
+        //æœ‰çš„æƒ…å†µ
         if (eventDic.ContainsKey(name))
         {
             //eventDic[name]();
@@ -272,40 +272,40 @@ public class EventCenter : BaseManager<EventCenter>
 {
     var results = new List<EventReturnData<Treturn>>();
     
-    // ¼ì²éÊÂ¼şÊÇ·ñ´æÔÚ
+    // æ£€æŸ¥äº‹ä»¶æ˜¯å¦å­˜åœ¨
     if (!eventDic.TryGetValue(name, out var eventObj))
         return results;
     
-    // ÀàĞÍ×ª»»²¢ÑéÖ¤
+    // ç±»å‹è½¬æ¢å¹¶éªŒè¯
     var eventInfo = eventObj as EventInfoFunc<T, EventReturnData<Treturn>>;
     if (eventInfo == null)
         return results;
     
-    // »ñÈ¡Î¯ÍĞÁ´²¢¼ì²éÊÇ·ñÓĞ¶©ÔÄÕß,InvocationÊÇInvokeµÄn.
+    // è·å–å§”æ‰˜é“¾å¹¶æ£€æŸ¥æ˜¯å¦æœ‰è®¢é˜…è€…,Invocationæ˜¯Invokeçš„n.
     var invocationList = eventInfo.funcs?.GetInvocationList();
     if (invocationList == null || invocationList.Length == 0)
         return results;
     
-    // ±éÀúµ÷ÓÃËùÓĞ¶©ÔÄÕß£¬´øÒì³£´¦Àí
+    // éå†è°ƒç”¨æ‰€æœ‰è®¢é˜…è€…ï¼Œå¸¦å¼‚å¸¸å¤„ç†
     foreach (var handler in invocationList)
     {
         try
         {
-            // ×ª»»Îª¾ßÌåÎ¯ÍĞÀàĞÍÒÔÌá¸ßĞ§ÂÊ
+            // è½¬æ¢ä¸ºå…·ä½“å§”æ‰˜ç±»å‹ä»¥æé«˜æ•ˆç‡
             if (handler is Func<T, EventReturnData<Treturn>> func)
             {
                 results.Add(func(info));
             }
             else
             {
-                // ¼æÈİÎŞ·¨×ª»»µÄÇé¿ö
+                // å…¼å®¹æ— æ³•è½¬æ¢çš„æƒ…å†µ
                 var returnData = handler.DynamicInvoke(info);
                 results.Add(returnData as EventReturnData<Treturn>);
             }
         }
         catch (Exception e)
         {
-            Debug.LogError($"ÊÂ¼ş[{name}]µÄ¶©ÔÄÕßµ÷ÓÃÊ§°Ü: {e.Message}");
+            Debug.LogError($"äº‹ä»¶[{name}]çš„è®¢é˜…è€…è°ƒç”¨å¤±è´¥: {e.Message}");
         }
     }
     
@@ -316,40 +316,40 @@ public class EventCenter : BaseManager<EventCenter>
     public List<EventReturnData<Treturn>> EventTriggerFunc<Treturn>(string name) 
     {
         var results = new List<EventReturnData<Treturn>>();
-        // ¼ì²éÊÂ¼şÊÇ·ñ´æÔÚ
+        // æ£€æŸ¥äº‹ä»¶æ˜¯å¦å­˜åœ¨
         if (!eventDic.TryGetValue(name, out var eventObj))
             return results;
 
-        // ÀàĞÍ×ª»»²¢ÑéÖ¤
+        // ç±»å‹è½¬æ¢å¹¶éªŒè¯
         var eventInfo = eventObj as EventInfoFunc<EventReturnData<Treturn>>;
         if (eventInfo == null)
             return results;
 
-        // »ñÈ¡Î¯ÍĞÁ´²¢¼ì²éÊÇ·ñÓĞ¶©ÔÄÕß,InvocationÊÇInvokeµÄn.
+        // è·å–å§”æ‰˜é“¾å¹¶æ£€æŸ¥æ˜¯å¦æœ‰è®¢é˜…è€…,Invocationæ˜¯Invokeçš„n.
         var invocationList = eventInfo.funcs?.GetInvocationList();
         if (invocationList == null || invocationList.Length == 0)
             return results;
 
-        // ±éÀúµ÷ÓÃËùÓĞ¶©ÔÄÕß£¬´øÒì³£´¦Àí
+        // éå†è°ƒç”¨æ‰€æœ‰è®¢é˜…è€…ï¼Œå¸¦å¼‚å¸¸å¤„ç†
         foreach (var handler in invocationList)
         {
             try
             {
-                // ×ª»»Îª¾ßÌåÎ¯ÍĞÀàĞÍÒÔÌá¸ßĞ§ÂÊ
+                // è½¬æ¢ä¸ºå…·ä½“å§”æ‰˜ç±»å‹ä»¥æé«˜æ•ˆç‡
                 if (handler is Func<EventReturnData<Treturn>> func)
                 {
                     results.Add(func());
                 }
                 else
                 {
-                    // ¼æÈİÎŞ·¨×ª»»µÄÇé¿ö
+                    // å…¼å®¹æ— æ³•è½¬æ¢çš„æƒ…å†µ
                     var returnData = handler.DynamicInvoke();
                     results.Add(returnData as EventReturnData<Treturn>);
                 }
             }
             catch (Exception e)
             {
-                Debug.LogError($"ÊÂ¼ş[{name}]µÄ¶©ÔÄÕßµ÷ÓÃÊ§°Ü: {e.Message}");
+                Debug.LogError($"äº‹ä»¶[{name}]çš„è®¢é˜…è€…è°ƒç”¨å¤±è´¥: {e.Message}");
             }
         }
 
@@ -358,8 +358,8 @@ public class EventCenter : BaseManager<EventCenter>
     #endregion
 
     /// <summary>
-    /// Çå¿ÕÊÂ¼şÖĞĞÄ
-    /// Ö÷ÒªÓÃÔÚ ³¡¾°ÇĞ»»Ê±
+    /// æ¸…ç©ºäº‹ä»¶ä¸­å¿ƒ
+    /// ä¸»è¦ç”¨åœ¨ åœºæ™¯åˆ‡æ¢æ—¶
     /// </summary>
     public void Clear()
     {
@@ -367,12 +367,12 @@ public class EventCenter : BaseManager<EventCenter>
     }
 }
 
-// ¶¨Òå·µ»ØÖµÊı¾İ½á¹¹£¨°üº¬¶©ÔÄÕß±êÊ¶ºÍÊµ¼ÊÖµ£©
+// å®šä¹‰è¿”å›å€¼æ•°æ®ç»“æ„ï¼ˆåŒ…å«è®¢é˜…è€…æ ‡è¯†å’Œå®é™…å€¼ï¼‰
 public class EventReturnData<T>
 {
-    // ¶©ÔÄÕßÎ¨Ò»±êÊ¶£¨ÈçÏµÍ³Ãû³Æ¡¢ÀàÃûµÈ£©
+    // è®¢é˜…è€…å”¯ä¸€æ ‡è¯†ï¼ˆå¦‚ç³»ç»Ÿåç§°ã€ç±»åç­‰ï¼‰
     public string SourceId { get; set; }
-    // Êµ¼Ê·µ»ØÖµ
+    // å®é™…è¿”å›å€¼
     public T Value { get; set; }
 
     public EventReturnData(string sourceId, T value)

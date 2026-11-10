@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6422e2ec40dd68b4e93380c53371aa24, type: 3}
+  m_Name: Knife
+  m_EditorClassIdentifier: 
+  goodsName: "\u5315\u9996"
+  goodsPrice: 8
+  goodItemClass: 0
+  goodsIconImage: {fileID: 21300000, guid: e3b336bf6a69570429eeee7fb60586b1, type: 3}
+  goodsGameObject: {fileID: 200000, guid: 7f3a91c5e2b84d60a1c3e5f70b2d4a69, type: 3}
+  description: 

@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using UnityEngine;
@@ -10,12 +10,12 @@ public class MonoManager : BaseManager<MonoManager>
 
     public MonoManager()
     {
-        //±£Ö¤ÁËMonoController¶ÔÏóµÄÎ¨Ò»ĞÔ
+        //ä¿è¯äº†MonoControllerå¯¹è±¡çš„å”¯ä¸€æ€§
         GameObject obj = new GameObject("MonoController");
         controller = obj.AddComponent<MonoController>();
     }
     /// <summary>
-    /// ¸øÍâ²¿Ìá¹©µÄ Ìí¼ÓÖ¡¸üĞÂÊÂ¼şµÄº¯Êı
+    /// ç»™å¤–éƒ¨æä¾›çš„ æ·»åŠ å¸§æ›´æ–°äº‹ä»¶çš„å‡½æ•°
     /// </summary>
     /// <param name="fun"></param>
     public void AddUpdateListener(UnityAction fun)
@@ -24,7 +24,7 @@ public class MonoManager : BaseManager<MonoManager>
     }
 
     /// <summary>
-    /// Ìá¹©¸øÍâ²¿ ÓÃÓÚÒÆ³ıÖ¡¸üĞÂÊÂ¼şº¯Êı
+    /// æä¾›ç»™å¤–éƒ¨ ç”¨äºç§»é™¤å¸§æ›´æ–°äº‹ä»¶å‡½æ•°
     /// </summary>
     /// <param name="fun"></param>
     public void RemoveUpdateListener(UnityAction fun)

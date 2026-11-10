@@ -78,9 +78,45 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   muzzlePosition: {fileID: 325056308727164265}
-  fireDistance: 5
+  fireDistance: 9
   fireRate: 1
   bulletGameObject: {fileID: 7196085914264325341, guid: 6765c6441bf07784595a06d40c989a37, type: 3}
+  tier: 0
+  tierPrices:
+  - 10
+  - 24
+  - 55
+  - 125
+  tierAttackPower:
+  - 30
+  - 45
+  - 68
+  - 100
+  tierFireRate:
+  - 1
+  - 0.9
+  - 0.8
+  - 0.7
+  tierFireDistance:
+  - 9
+  - 9.5
+  - 10
+  - 11
+  tierBulletCount:
+  - 1
+  - 1
+  - 1
+  - 1
+  tierSpreadAngle:
+  - 0
+  - 0
+  - 0
+  - 0
+  tierPierceCount:
+  - 0
+  - 0
+  - 1
+  - 2
 --- !u!1 &7377243878894084779
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,28 +1,25 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-//ÅäÖÃ¹Ø¿¨ĞÅÏ¢
+// æ³¢æ¬¡é…ç½®ä¿¡æ¯
 [CreateAssetMenu(fileName = "Stats_Wave", menuName = "CreateWaveStats")]
 public class Stats_Wave : ScriptableObject
 {
-    //EnemyÏà¹Ø
-    [Range(0,19)]public int waveNumber;//²¨´ÎĞòºÅ
-    [Range(20,60)]public float waveDuration;//²¨´Î³ÖĞøÊ±¼ä
-    [Range(1, 50)]public int maxEnemiesCount;//µĞÈËÊıÁ¿ÉÏÏŞ
-    [Range(0.1f, 3)]public float spawnInterval;//µĞÈËË¢ĞÂ¼ä¸ô
-    [Range(1, 5)] public int spawnCountPerTick;//Ã¿´ÎË¢ĞÂµĞÈË¸öÊı
-    [Range(0.1f, 3)] public float shineTime;//±ê¼ÇÉÁË¸Ê±¼ä
-    public string waveDescription;//²¨´ÎÎÄ×ÖÃèÊö
-    public bool isEliteWave;//ÊÇ·ñ¾«Ó¢¹Ö²¨´Î
-    public bool isBossWave;//ÊÇ·ñBoss²¨´Î
+    [Header("æ³¢æ¬¡åŸºç¡€ä¿¡æ¯")]
+    [Range(0, 19)] public int waveNumber; // æ³¢æ¬¡ç¼–å·
+    [Range(20, 60)] public float waveDuration; // è¯¥æ³¢æŒç»­æ—¶é—´ï¼ˆç§’ï¼‰
+    [Range(1, 50)] public int maxEnemiesCount; // åŒå±æ•Œäººæœ€å¤§æ•°é‡
+    [Range(0.1f, 8)] public float spawnInterval; // åˆ·æ€ªé—´éš”ï¼ˆç§’ï¼‰
+    [Range(1, 5)] public int spawnCountPerTick; // æ¯æ¬¡åˆ·æ€ªç”Ÿæˆçš„æ•Œäººä¸ªæ•°
+    [Range(0.1f, 3)] public float shineTime; // å‡ºç”Ÿé¢„è­¦æ ‡è®°æŒç»­æ—¶é—´ï¼ˆç§’ï¼‰
+    public string waveDescription; // æ³¢æ¬¡æè¿°æ–‡å­—
+    public bool isEliteWave; // æ˜¯å¦ç²¾è‹±æ³¢æ¬¡
+    public bool isBossWave; // æ˜¯å¦ Boss æ³¢æ¬¡
 
-    [Header("¹ÖÎïÉú³ÉĞÅÏ¢")]
-    public List<Stats_LevelEnemy> enemyPool;//±¾²¨´ÎÓĞÊ²Ã´¹ÖÎï
+    [Header("å›åˆç»“æŸå•†åº—è®¾ç½®")]
+    [Min(0)] public int shopRefreshPrice = 10; // è¯¥å›åˆç»“æŸè¿›å…¥å•†åº—åï¼Œåˆ·æ–°ä¸€æ¬¡å•†åº—éœ€è¦çš„é‡‘é’±
 
+    [Header("è¯¥æ³¢å¯åˆ·çš„æ•Œäººä¿¡æ¯")]
+    public List<Stats_Enemy> enemyPool; // è¯¥æ³¢ä¼šåˆ·å“ªäº›æ•Œäººï¼ˆç›´æ¥å¼•ç”¨æ•Œäººé…ç½®èµ„äº§ï¼‰
 }
-
-
-
-
-

@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a1f3e9c5b2d4f68a0c1e3b5d7f9a2c4, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier:
+  entries:
+  - key: shoot
+    clips:
+    - {fileID: 8300000, guid: 048017bc3cc16bd4b8f3af2a4d24c44f, type: 3}
+    - {fileID: 8300000, guid: ea81890d16987094585f7b3248ca2e25, type: 3}
+    - {fileID: 8300000, guid: 6719647c90f1228478851760e4430993, type: 3}
+    volume: 0.6
+  - key: player_hurt
+    clips:
+    - {fileID: 8300000, guid: a8f16229f6e043143aba97baaa7e4c93, type: 3}
+    - {fileID: 8300000, guid: 469a1aa404f925246a5af436b5f22dee, type: 3}
+    - {fileID: 8300000, guid: 6b53cdd8b7b6c6848921a7cb279af791, type: 3}
+    volume: 1
+  - key: pickup
+    clips:
+    - {fileID: 8300000, guid: 4d9b5c5d4803a6d42af39985bf99da1c, type: 3}
+    - {fileID: 8300000, guid: 830e7a16bb3308f449bd0db8a481190d, type: 3}
+    volume: 0.8
+  - key: ui_click
+    clips:
+    - {fileID: 8300000, guid: f6c838ab3cd185e4caacc3f106b892c8, type: 3}
+    volume: 0.9
+  - key: melee_swing
+    clips:
+    - {fileID: 8300000, guid: af848cc54b2f08048bd48f153fd65925, type: 3}
+    - {fileID: 8300000, guid: 6b3bc423cead60c4ab0cd4d6532a9d95, type: 3}
+    - {fileID: 8300000, guid: c075bc94067fbe04cb28c1a56a2541c4, type: 3}
+    volume: 0.7
+  - key: enemy_hurt
+    clips:
+    - {fileID: 8300000, guid: d47fc0bf07c443e44be99809418bee2c, type: 3}
+    - {fileID: 8300000, guid: 8e80441127bf400409f3fcb88eae8b12, type: 3}
+    - {fileID: 8300000, guid: 9d8e17d724c372c4cb4fc56ff07770c5, type: 3}
+    - {fileID: 8300000, guid: 581e5c076f14df64ab9b9c26647f0e47, type: 3}
+    volume: 0.55
+  - key: enemy_die
+    clips:
+    - {fileID: 8300000, guid: edbe9ca120abe7d4aba6096fd55601e3, type: 3}
+    - {fileID: 8300000, guid: 9271aad80678d8d4eb9e2e5d2352fa6c, type: 3}
+    - {fileID: 8300000, guid: 0eeec87bd99bc2844b47124e680c732c, type: 3}
+    - {fileID: 8300000, guid: 738dbfca8fcdf5d40a7fd3187d8ecd8a, type: 3}
+    volume: 0.7
+  - key: explosion
+    clips:
+    - {fileID: 8300000, guid: ee4d7e82785d3c64981b16982fd88238, type: 3}
+    - {fileID: 8300000, guid: a3e5da0db0f54d6428239a36595ec6c4, type: 3}
+    - {fileID: 8300000, guid: 1cb74e68dc0224148917ee1f2b6e9e36, type: 3}
+    volume: 0.9
+  - key: buy
+    clips:
+    - {fileID: 8300000, guid: 801c18a8df959e04ba83a6db6dc16b7d, type: 3}
+    volume: 1
+  - key: cant_buy
+    clips:
+    - {fileID: 8300000, guid: 3783dabdf2735764887c8b0faf4415fe, type: 3}
+    volume: 0.9
+  - key: level_up
+    clips:
+    - {fileID: 8300000, guid: d1287c6fe903dbc4886112d4466ec9fe, type: 3}
+    volume: 1
+  - key: end_wave
+    clips:
+    - {fileID: 8300000, guid: 1fffd70bf51f08a41be7114182d66e12, type: 3}
+    volume: 1
+  - key: game_over
+    clips:
+    - {fileID: 8300000, guid: fc716539c4cf3184f8e6405a439c9f46, type: 3}
+    volume: 1

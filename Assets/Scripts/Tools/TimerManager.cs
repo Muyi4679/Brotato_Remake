@@ -1,25 +1,10 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class TimerManager : MonoBehaviour
+public class TimerManager : MonoBaseManager<TimerManager>
 {
-    private static TimerManager instance;
-    public static TimerManager Instance
-    {
-        get
-        {
-            if (instance == null)
-            {
-                GameObject gameManager = GameObject.Find("GameManager");
-                if (!gameManager.TryGetComponent<TimerManager>(out instance))
-                    instance = gameManager.AddComponent<TimerManager>();
-            }
-            return instance;
-        }
-    }
-
     #region -- Structures --
 
     private List<GameTimer> gameTimers = new List<GameTimer>();

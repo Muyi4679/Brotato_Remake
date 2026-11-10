@@ -1,21 +1,21 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// ³éÌëÊı¾İ  ³Ø×ÓÖĞµÄÒ»ÁĞÈİÆ÷
+/// æŠ½å±‰æ•°æ®  æ± å­ä¸­çš„ä¸€åˆ—å®¹å™¨
 /// </summary>
 public class PoolData
 {
-    //³éÌëÖĞ ¶ÔÏó¹ÒÔØµÄ¸¸½Úµã
+    //æŠ½å±‰ä¸­ å¯¹è±¡æŒ‚è½½çš„çˆ¶èŠ‚ç‚¹
     public GameObject fatherObj;
-    //¶ÔÏóµÄÈİÆ÷
+    //å¯¹è±¡çš„å®¹å™¨
     public List<GameObject> poolList;
 
     public PoolData(GameObject obj, GameObject fatherPoolObj)
     {
-        //¸øÎÒÃÇµÄ³éÌë ´´½¨Ò»¸ö¸¸¶ÔÏó ²¢ÇÒ°ÑËû×÷ÎªÎÒÃÇpool(ÒÂ¹ñ)¶ÔÏóµÄ×ÓÎïÌå
+        //ç»™æˆ‘ä»¬çš„æŠ½å±‰ åˆ›å»ºä¸€ä¸ªçˆ¶å¯¹è±¡ å¹¶ä¸”æŠŠä»–ä½œä¸ºæˆ‘ä»¬pool(è¡£æŸœ)å¯¹è±¡çš„å­ç‰©ä½“
         fatherObj = new GameObject(obj.name);
         fatherObj.transform.parent = fatherPoolObj.transform;
         poolList = new List<GameObject>() { };
@@ -23,32 +23,32 @@ public class PoolData
     }
 
     /// <summary>
-    /// Íù³éÌëÀïÃæ Ñ¹¶¼¶«Î÷
+    /// å¾€æŠ½å±‰é‡Œé¢ å‹éƒ½ä¸œè¥¿
     /// </summary>
     /// <param name="obj"></param>
     public void PushObj(GameObject obj)
     {
-        //Ê§»î ÈÃÆäÒş²Ø
+        //å¤±æ´» è®©å…¶éšè—
         obj.SetActive(false);
-        //´æÆğÀ´
+        //å­˜èµ·æ¥
         poolList.Add(obj);
-        //ÉèÖÃ¸¸¶ÔÏó
+        //è®¾ç½®çˆ¶å¯¹è±¡
         obj.transform.parent = fatherObj.transform;
     }
 
     /// <summary>
-    /// ´Ó³éÌëÀïÃæ È¡¶«Î÷
+    /// ä»æŠ½å±‰é‡Œé¢ å–ä¸œè¥¿
     /// </summary>
     /// <returns></returns>
     public GameObject GetObj()
     {
-        GameObject obj = null;
-        //È¡³öµÚÒ»¸ö
-        obj = poolList[0];
-        poolList.RemoveAt(0);
-        //¼¤»î ÈÃÆäÏÔÊ¾
+        //å–æœ«å°¾ä¸€ä¸ªï¼šList å°¾éƒ¨åˆ é™¤æ˜¯ O(1)ï¼Œå¤´éƒ¨ RemoveAt(0) åœ¨å¤§æ‰¹é‡åˆ·æ€ªæ—¶ä¼šæ˜æ˜¾å˜æ…¢
+        int last = poolList.Count - 1;
+        GameObject obj = poolList[last];
+        poolList.RemoveAt(last);
+        //æ¿€æ´» è®©å…¶æ˜¾ç¤º
         obj.SetActive(true);
-        //¶Ï¿ªÁË¸¸×Ó¹ØÏµ
+        //æ–­å¼€äº†çˆ¶å­å…³ç³»
         obj.transform.parent = null;
 
         return obj;
@@ -56,26 +56,26 @@ public class PoolData
 }
 public class PoolManager :BaseManager<PoolManager>
 {
-    //»º´æ³ØÈİÆ÷ £¨ÒÂ¹ñ£©
+    //ç¼“å­˜æ± å®¹å™¨ ï¼ˆè¡£æŸœï¼‰
     public Dictionary<string, PoolData> poolDic = new Dictionary<string, PoolData>();
 
     private GameObject fatherPoolObj;
 
     /// <summary>
-    /// ÍùÍâÄÃ¶«Î÷
+    /// å¾€å¤–æ‹¿ä¸œè¥¿
     /// </summary>
-    /// <param name="name">³éÌë/ÎïÆ·Ãû</param>
+    /// <param name="name">æŠ½å±‰/ç‰©å“å</param>
     /// <returns></returns>
     public void GetObj(string name, UnityAction<GameObject> callBack)
     {
-        //ÓĞ³éÌë ²¢ÇÒ³éÌëÀïÓĞ¶«Î÷
+        //æœ‰æŠ½å±‰ å¹¶ä¸”æŠ½å±‰é‡Œæœ‰ä¸œè¥¿
         if (poolDic.ContainsKey(name) && poolDic[name].poolList.Count > 0)
         {
             callBack(poolDic[name].GetObj());
         }
         else
         {
-            //Í¨¹ıÒì²½¼ÓÔØ×ÊÔ´ ´´½¨¶ÔÏó¸øÍâ²¿ÓÃ
+            //é€šè¿‡å¼‚æ­¥åŠ è½½èµ„æº åˆ›å»ºå¯¹è±¡ç»™å¤–éƒ¨ç”¨
             ResManager.GetInstance().LoadAsync<GameObject>(name, (obj) =>
             {
                 obj.name = name;
@@ -83,7 +83,7 @@ public class PoolManager :BaseManager<PoolManager>
             });
 
             //obj = GameObject.Instantiate(Resources.Load<GameObject>(name));
-            //°Ñ¶ÔÏóÃû×Ö¸ÄµÄºÍ³Ø×ÓÃû×ÖÒ»Ñù
+            //æŠŠå¯¹è±¡åå­—æ”¹çš„å’Œæ± å­åå­—ä¸€æ ·
             //obj.name = name;
         }
     }
@@ -115,21 +115,21 @@ public class PoolManager :BaseManager<PoolManager>
     }
 
     /// <summary>
-    /// »»ÔİÊ±²»ÓÃµÄ¶«Î÷¸øÎÒ
+    /// æ¢æš‚æ—¶ä¸ç”¨çš„ä¸œè¥¿ç»™æˆ‘
     /// </summary>
-    /// <param name="name">³éÌë/ÎïÆ·Ãû</param>
-    /// <param name="obj">ÒªÈë³ØµÄÎïÆ·</param>
+    /// <param name="name">æŠ½å±‰/ç‰©å“å</param>
+    /// <param name="obj">è¦å…¥æ± çš„ç‰©å“</param>
     public void PushObj(string name, GameObject obj)
     {
         if (fatherPoolObj == null)
             fatherPoolObj = new GameObject("Pool");
 
-        //ÀïÃæÓĞ³éÌë
+        //é‡Œé¢æœ‰æŠ½å±‰
         if (poolDic.ContainsKey(name))
         {
             poolDic[name].PushObj(obj);
         }
-        //ÀïÃæÃ»ÓĞ³éÌë
+        //é‡Œé¢æ²¡æœ‰æŠ½å±‰
         else
         {
             poolDic.Add(name, new PoolData(obj, fatherPoolObj));
@@ -137,10 +137,10 @@ public class PoolManager :BaseManager<PoolManager>
     }
 
     /// <summary>
-    /// ¼ìÑé¶ÔÏó³Ø
+    /// æ£€éªŒå¯¹è±¡æ± 
     /// </summary>
-    /// <param name="name">Òª¼ìÑéµÄ³éÌë/ÎïÆ·Ãû</param>
-    /// <returns>true:¿â´æ³ä×ã£»false:¿â´æ²»×ã»òÕßÎŞ´Ë³éÌë</returns>
+    /// <param name="name">è¦æ£€éªŒçš„æŠ½å±‰/ç‰©å“å</param>
+    /// <returns>true:åº“å­˜å……è¶³ï¼›false:åº“å­˜ä¸è¶³æˆ–è€…æ— æ­¤æŠ½å±‰</returns>
     public bool CheckObj(string name) 
     {
         if (fatherPoolObj == null)
@@ -154,8 +154,31 @@ public class PoolManager :BaseManager<PoolManager>
     }
 
     /// <summary>
-    /// Çå¿Õ»º´æ³ØµÄ·½·¨ 
-    /// Ö÷ÒªÓÃÔÚ ³¡¾°ÇĞ»»Ê±
+    /// æŸ¥è¯¢æŸä¸ªæŠ½å±‰å½“å‰çš„åº“å­˜æ•°é‡
+    /// </summary>
+    public int GetCachedCount(string name)
+    {
+        return poolDic.ContainsKey(name) ? poolDic[name].poolList.Count : 0;
+    }
+
+    /// <summary>
+    /// ç›´æ¥åˆ›å»ºä¸€ä¸ªæ–°å®ä¾‹å¹¶å‹å…¥æ± ä¸­ï¼ˆæ³¢æ¬¡å¼€å§‹å‰é¢„çƒ­ç”¨ï¼Œé¿å…æˆ˜æ–—ä¸­ä¸´æ—¶å®ä¾‹åŒ–é€ æˆå¡é¡¿ï¼‰
+    /// </summary>
+    public void CreateToPool(GameObject prefab, string key)
+    {
+        if (prefab == null) return;
+        if (string.IsNullOrEmpty(key)) key = prefab.name;
+        if (fatherPoolObj == null)
+            fatherPoolObj = new GameObject("Pool");
+
+        GameObject go = MonoManager.GetInstance().Instantiate(prefab);
+        go.name = key;
+        PushObj(key, go);
+    }
+
+    /// <summary>
+    /// æ¸…ç©ºç¼“å­˜æ± çš„æ–¹æ³• 
+    /// ä¸»è¦ç”¨åœ¨ åœºæ™¯åˆ‡æ¢æ—¶
     /// </summary>
     public void Clear()
     {

@@ -1,4 +1,4 @@
-using System.Collections;
+﻿﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,6 +27,15 @@ public class WeaponSelectUI : MonoBehaviour
     public float cardHeight = 350f;
     [Tooltip("卡片间距")]
     public float cardSpacing = 20f;
+
+    [Header("网格布局")]
+    [Tooltip("每行卡片数量，超出的卡片自动换到下一行依次向下排开")]
+    [Min(1)] public int cardsPerRow = 5;
+
+    // 本次布局实际使用的卡片尺寸与间距：武器数量多时按容器宽度等比缩小，避免卡片超出面板
+    private float layoutCardWidth;
+    private float layoutCardHeight;
+    private float layoutCardSpacing;
 
     [Header("未解锁格子")]
     [Tooltip("在已解锁武器卡片后面追加的未解锁格子数量（不可点击，显示锁定图标）")]
@@ -99,10 +108,32 @@ public class WeaponSelectUI : MonoBehaviour
 
         if (weaponList == null) return;
 
-        // 总格子数 = 已解锁武器 + 未解锁格子，横向居中布局（锁定格尺寸/间距与普通格一致）
+        // 总格子数 = 已解锁武器 + 未解锁格子（锁定格尺寸/间距与普通格一致）
         int totalCount = weaponList.Count + Mathf.Max(0, lockedSlotCount);
-        float totalWidth = totalCount * cardWidth + (totalCount - 1) * cardSpacing;
-        float startX = -totalWidth / 2f + cardWidth / 2f;
+
+        // 网格布局：每行 cardsPerRow 张，放不下的卡片换到下一行依次向下排开
+        int perRow = Mathf.Max(1, cardsPerRow);
+        int rowCount = Mathf.CeilToInt(totalCount / (float)perRow);
+
+        // 先按配置尺寸计算，若单行超出容器宽度则整体等比缩小（武器越加越多时不至于跑出屏幕）
+        layoutCardWidth = cardWidth;
+        layoutCardHeight = cardHeight;
+        layoutCardSpacing = cardSpacing;
+
+        int maxRowCards = Mathf.Min(perRow, totalCount);
+        float maxRowWidth = maxRowCards * layoutCardWidth + (maxRowCards - 1) * layoutCardSpacing;
+        float usableWidth = weaponContent.rect.width;
+        if (usableWidth > 0f && maxRowWidth > usableWidth)
+        {
+            float scale = usableWidth / maxRowWidth;
+            layoutCardWidth *= scale;
+            layoutCardHeight *= scale;
+            layoutCardSpacing *= scale;
+        }
+
+        // 垂直方向：整块网格在容器中居中，第一行在最上方，后续行依次向下
+        float totalHeight = rowCount * layoutCardHeight + (rowCount - 1) * layoutCardSpacing;
+        float startY = totalHeight / 2f - layoutCardHeight / 2f;
 
         for (int i = 0; i < totalCount; i++)
         {
@@ -122,11 +153,20 @@ public class WeaponSelectUI : MonoBehaviour
             RectTransform rt = card.GetComponent<RectTransform>();
             if (rt != null)
             {
+                // 行号与列号：每行 perRow 张，最后一行不满时行内水平居中
+                int row = i / perRow;
+                int col = i % perRow;
+                int cardsInRow = Mathf.Min(perRow, totalCount - row * perRow);
+                float rowWidth = cardsInRow * layoutCardWidth + (cardsInRow - 1) * layoutCardSpacing;
+                float startX = -rowWidth / 2f + layoutCardWidth / 2f;
+
                 rt.anchorMin = new Vector2(0.5f, 0.5f);
                 rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.sizeDelta = new Vector2(cardWidth, cardHeight);
-                rt.anchoredPosition = new Vector2(startX + i * (cardWidth + cardSpacing), 0);
+                rt.sizeDelta = new Vector2(layoutCardWidth, layoutCardHeight);
+                rt.anchoredPosition = new Vector2(
+                    startX + col * (layoutCardWidth + layoutCardSpacing),
+                    startY - row * (layoutCardHeight + layoutCardSpacing));
             }
         }
     }
@@ -158,12 +198,8 @@ public class WeaponSelectUI : MonoBehaviour
             Debug.LogWarning($"WeaponSelectUI: 未找到锁定图标 {lockedIconPath}");
         }
         iconImg.raycastTarget = false;
-        RectTransform iconRt = iconObj.GetComponent<RectTransform>();
-        iconRt.anchorMin = new Vector2(0.5f, 0.5f);
-        iconRt.anchorMax = new Vector2(0.5f, 0.5f);
-        iconRt.pivot = new Vector2(0.5f, 0.5f);
-        iconRt.sizeDelta = new Vector2(cardWidth * 0.7f, cardWidth * 0.7f);
-        iconRt.anchoredPosition = Vector2.zero;
+        // 图标框与开局武器卡片、商品栏槽位统一：格子较短边 × GoodsIconLayout.CellFill
+        GoodsIconLayout.FitToCell(iconImg, new Vector2(layoutCardWidth, layoutCardHeight));
 
         return card;
     }
@@ -200,12 +236,8 @@ public class WeaponSelectUI : MonoBehaviour
             {
                 Debug.LogWarning($"WeaponSelectUI: 武器 {goods.goodsName} 未配置图标（goodsIconImage）");
             }
-            RectTransform iconRt = iconObj.GetComponent<RectTransform>();
-            iconRt.anchorMin = new Vector2(0.5f, 0.5f);
-            iconRt.anchorMax = new Vector2(0.5f, 0.5f);
-            iconRt.pivot = new Vector2(0.5f, 0.5f);
-            iconRt.sizeDelta = new Vector2(cardWidth * 0.7f, cardWidth * 0.7f);
-            iconRt.anchoredPosition = Vector2.zero;
+            // 图标尺寸统一走 GoodsIconLayout，与未解锁格子、商品栏槽位保持一致
+            GoodsIconLayout.FitToCell(iconImg, new Vector2(layoutCardWidth, layoutCardHeight));
         }
 
         Button btn = card.GetComponent<Button>();

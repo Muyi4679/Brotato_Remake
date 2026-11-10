@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1be1d0ac1ed355b41b2212ab26a474dc, type: 3}
+  m_Name: Wave9
+  m_EditorClassIdentifier: 
+  waveNumber: 9
+  waveDuration: 60
+  maxEnemiesCount: 60
+  spawnInterval: 0.9
+  spawnCountPerTick: 5
+  shineTime: 2
+  waveDescription: "\u6700\u7EC8\u51B3\u6218"
+  isEliteWave: 0
+  isBossWave: 0
+  shopRefreshPrice: 7
+  enemyPool:
+  - {fileID: 11400000, guid: aa11bb22cc33dd44ee55ff6677889900, type: 2}
+  - {fileID: 11400000, guid: ae855af8141629749bc684d3f4c13484, type: 2}
+  - {fileID: 11400000, guid: f2951c8f8e5604a46935efc8b4a5188e, type: 2}
+  - {fileID: 11400000, guid: bb22cc33dd44ee55ff66778899001122, type: 2}
+  - {fileID: 11400000, guid: dd44ee55ff6677889900112233445566, type: 2}
+  - {fileID: 11400000, guid: cc33dd44ee55ff667788990011223344, type: 2}

@@ -17,3 +17,11 @@ MonoBehaviour:
   attackPower: 3
   moveSpeed: 4
   isUnstoppable: 0
+  enemyID: BabyAlien
+  enemyGameObject: {fileID: 1859660224238950598, guid: c452cf7fd0389a34da57c22f5e434db0, type: 3}
+  weight: 5
+  enemyType: 0
+  maxCountPerWave: 10
+  spawnedCount: 4
+  minMoneyDrop: 2
+  maxMoneyDrop: 4

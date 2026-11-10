@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f6903d1798f0f344b680be236b329a9, type: 3}
+  m_Name: Stats_Charger
+  m_EditorClassIdentifier: 
+  StatID: Charger
+  maxHealth: 70
+  attackPower: 5
+  moveSpeed: 3.2
+  isUnstoppable: 0
+  enemyID: Charger
+  enemyGameObject: {fileID: 100000, guid: 1b2c3d4e5f60718293a4b5c6d7e8f901, type: 3}
+  weight: 4
+  enemyType: 0
+  maxCountPerWave: 30
+  spawnedCount: 0
+  minMoneyDrop: 1
+  maxMoneyDrop: 3
