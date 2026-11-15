@@ -26,6 +26,8 @@ public class MoneyManager : MonoBaseManager<MoneyManager>
 
     private int currentMoney = 0;//当前金钱，初始为 0
     private List<GameObject> moneyPrefabs = new List<GameObject>();//从 Resources 目录加载的全部金钱预制体（各自带掉落权重）
+    private readonly List<int> moneyPrefabWeights = new List<int>();//与 moneyPrefabs 一一对应的权重缓存，避免每次掉落都 GetComponent
+    private int moneyTotalWeight;//权重总和
     private readonly HashSet<MoneyPickup> activeMoney = new HashSet<MoneyPickup>();//场上尚未被拾取的金钱
 
     public int CurrentMoney => currentMoney;
@@ -168,27 +170,13 @@ public class MoneyManager : MonoBaseManager<MoneyManager>
     private GameObject PickRandomMoneyPrefab()
     {
         EnsureMoneyPrefabsLoaded();
-        if (moneyPrefabs.Count == 0) return null;
+        if (moneyTotalWeight <= 0) return null;//所有金钱权重都为 0
 
-        int totalWeight = 0;
-        foreach (GameObject prefab in moneyPrefabs)
+        int roll = Random.Range(0, moneyTotalWeight);
+        for (int i = 0; i < moneyPrefabs.Count; i++)
         {
-            if (prefab == null) continue;
-            MoneyPickup pickup = prefab.GetComponent<MoneyPickup>();
-            if (pickup != null)
-                totalWeight += Mathf.Max(0, pickup.dropWeight);
-        }
-
-        if (totalWeight <= 0) return null;//所有金钱权重都为 0
-
-        int roll = Random.Range(0, totalWeight);
-        foreach (GameObject prefab in moneyPrefabs)
-        {
-            if (prefab == null) continue;
-            MoneyPickup pickup = prefab.GetComponent<MoneyPickup>();
-            if (pickup == null) continue;
-            roll -= Mathf.Max(0, pickup.dropWeight);
-            if (roll < 0) return prefab;
+            roll -= moneyPrefabWeights[i];
+            if (roll < 0) return moneyPrefabs[i];
         }
         return null;
     }
@@ -255,12 +243,21 @@ public class MoneyManager : MonoBaseManager<MoneyManager>
     {
         if (moneyPrefabs.Count > 0) return;
 
+        moneyPrefabs.Clear();
+        moneyPrefabWeights.Clear();
+        moneyTotalWeight = 0;
+
         GameObject[] prefabs = Resources.LoadAll<GameObject>(moneyPrefabPath);
-        moneyPrefabs = new List<GameObject>();
         foreach (GameObject prefab in prefabs)
         {
-            if (prefab != null && prefab.GetComponent<MoneyPickup>() != null)
-                moneyPrefabs.Add(prefab);
+            if (prefab == null) continue;
+            MoneyPickup pickup = prefab.GetComponent<MoneyPickup>();
+            if (pickup == null) continue;
+
+            moneyPrefabs.Add(prefab);
+            int weight = Mathf.Max(0, pickup.dropWeight);
+            moneyPrefabWeights.Add(weight);
+            moneyTotalWeight += weight;
         }
 
         if (moneyPrefabs.Count == 0)

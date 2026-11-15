@@ -50,10 +50,10 @@ MonoBehaviour:
   fireDistance: 6
   fireRate: 0.8
   bulletGameObject: {fileID: 920000001, guid: 3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b83, type: 3}
-  bulletCount: 5
+  bulletCount: 4
   spreadAngle: 30
   randomSpreadAngle: 4
-  attackPower: 9
+  attackPower: 11
   bulletSpeed: 14
   pierceCount: 0
   tier: 0
@@ -63,10 +63,10 @@ MonoBehaviour:
   - 115
   - 260
   tierAttackPower:
-  - 9
-  - 13
-  - 20
-  - 30
+  - 11
+  - 16
+  - 24
+  - 36
   tierFireRate:
   - 0.8
   - 0.75
@@ -78,10 +78,10 @@ MonoBehaviour:
   - 7
   - 7.5
   tierBulletCount:
+  - 4
   - 5
   - 6
   - 7
-  - 9
   tierSpreadAngle:
   - 30
   - 32

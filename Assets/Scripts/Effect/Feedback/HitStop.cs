@@ -7,12 +7,20 @@ using UnityEngine;
 /// </summary>
 public static class HitStop
 {
+    // 两次顿帧之间的最小真实时间间隔：怪多时连续击杀会让 timeScale 长期停在 0.05，
+    // 看起来就是"卡"，加冷却后只保留第一下的打击感
+    const float Cooldown = 0.1f;
+
     static Host host;
+    static float lastPlayTime;
 
     public static void Play(float duration)
     {
         if (duration <= 0f) return;
         if (Time.timeScale <= 0f) return;//暂停中不插入顿帧
+
+        if (Time.unscaledTime - lastPlayTime < Cooldown) return;//冷却中，跳过这次顿帧
+        lastPlayTime = Time.unscaledTime;
 
         if (host == null)
         {

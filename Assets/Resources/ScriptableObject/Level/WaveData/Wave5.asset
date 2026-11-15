@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   waveNumber: 5
   waveDuration: 40
-  maxEnemiesCount: 38
+  maxEnemiesCount: 32
   spawnInterval: 3
-  spawnCountPerTick: 3
+  spawnCountPerTick: 2
   shineTime: 2
   waveDescription: "\u81EA\u7206\u654C\u4EBA\u51FA\u73B0"
   isEliteWave: 0

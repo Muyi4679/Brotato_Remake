@@ -59,6 +59,10 @@ public class MyUIManager : MonoBaseManager<MyUIManager>
 
     Player player;
 
+    // 血条文本缓存：只有整数血量的显示值变化时才重建字符串并写入 UI
+    int lastHealthShown = -1;
+    int lastMaxHealthShown = -1;
+
     // 结算面板脚本（面板物体常驻 inactive，由本类在结算事件里拉起）
     GameResultPanelUI resultUI;
 
@@ -521,6 +525,13 @@ public class MyUIManager : MonoBaseManager<MyUIManager>
     {
         SetPanel(testPanel, false);
         SetPanel(InGamePanel,false);
+
+        // 最后一波打完直接结算胜利：不再进入升级选择与商店
+        if (LevelManager.Instance != null && LevelManager.Instance.IsLastWave())
+        {
+            EventCenter.GetInstance().EventTrigger("OnLevelCompleted");
+            return;
+        }
         // HUD 保持显示：升级阶段与商店前的流程都需要血条/经验条/金币
 
         // 复刻原版流程：波次结束先处理升级选择（升几级弹几次 4 选 1），全部选完再进商店
@@ -840,11 +851,31 @@ public class MyUIManager : MonoBaseManager<MyUIManager>
 
     void ChangeHealthBar()
     {
-        var playerHealthInfo= player.GetPlayerHealthInfo();
-        BloodImageRed.fillAmount=playerHealthInfo.currentHealth/playerHealthInfo.maxHealth;
+        var playerHealthInfo = player.GetPlayerHealthInfo();
+
+        // 红色主血条：值没变就不写，fillAmount 每次写入都会让该 Image 变脏
+        float ratio = playerHealthInfo.maxHealth > 0f
+            ? Mathf.Clamp01(playerHealthInfo.currentHealth / playerHealthInfo.maxHealth)
+            : 0f;
+        if (!Mathf.Approximately(BloodImageRed.fillAmount, ratio))
+            BloodImageRed.fillAmount = ratio;
+
         //血量文本只显示整数：向上取整，避免残血时一直显示 0 看起来像已经死了
-        BloodText.text = $"{Mathf.CeilToInt(playerHealthInfo.currentHealth)}/{Mathf.RoundToInt(playerHealthInfo.maxHealth)}";
-        BloodImageWhite.fillAmount = Mathf.Lerp(BloodImageWhite.fillAmount,BloodImageRed.fillAmount,Time.deltaTime*5f);
+        int healthShown = Mathf.CeilToInt(playerHealthInfo.currentHealth);
+        int maxHealthShown = Mathf.RoundToInt(playerHealthInfo.maxHealth);
+        if (healthShown != lastHealthShown || maxHealthShown != lastMaxHealthShown)
+        {
+            lastHealthShown = healthShown;
+            lastMaxHealthShown = maxHealthShown;
+            BloodText.text = healthShown + "/" + maxHealthShown;
+        }
+
+        // 白色跟随层：逼近目标后直接吸附到目标值。
+        // 原来一直 Lerp 会让 fillAmount 每帧都有微小变化，导致整块 Canvas 每帧重建。
+        float white = Mathf.Lerp(BloodImageWhite.fillAmount, ratio, Time.deltaTime * 5f);
+        if (Mathf.Abs(white - ratio) < 0.002f) white = ratio;
+        if (!Mathf.Approximately(BloodImageWhite.fillAmount, white))
+            BloodImageWhite.fillAmount = white;
     }
 
     void ChangeXPBar()
@@ -854,7 +885,11 @@ public class MyUIManager : MonoBaseManager<MyUIManager>
         // XP 进度由 OnXPChanged 事件驱动更新 fillAmount；这里只负责平滑过渡白色跟随层
         if (XPBackgroundImage != null)
         {
-            XPBackgroundImage.fillAmount = Mathf.Lerp(XPBackgroundImage.fillAmount, XPFillImage.fillAmount, Time.deltaTime * 5f);
+            float target = XPFillImage.fillAmount;
+            float white = Mathf.Lerp(XPBackgroundImage.fillAmount, target, Time.deltaTime * 5f);
+            if (Mathf.Abs(white - target) < 0.002f) white = target;
+            if (!Mathf.Approximately(XPBackgroundImage.fillAmount, white))
+                XPBackgroundImage.fillAmount = white;
         }
     }
 

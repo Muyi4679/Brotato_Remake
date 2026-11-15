@@ -4918,9 +4918,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   skipWaveWait: 0
-  spawnIntervalMultiplier: 0.5
-  spawnCountMultiplier: 2
-  maxEnemiesMultiplier: 2
+  spawnIntervalMultiplier: 0.75
+  spawnCountMultiplier: 1
+  maxEnemiesMultiplier: 1.3
   WaveDurationText: {fileID: 1475983159}
   WaveNumberText: {fileID: 734726398}
 --- !u!1 &197347372
@@ -10773,7 +10773,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: d4e5f60718293a4b5c6d7e8f9012abc3, type: 3}
+    m_Font: {fileID: 12800000, guid: ea4e968fecf9cf34bbcee2deb6f79100, type: 3}
     m_FontSize: 56
     m_FontStyle: 0
     m_BestFit: 0

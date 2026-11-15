@@ -8,7 +8,7 @@ using UnityEngine;
 /// 1. 存档时机：开局一帧后（本局起点）+ 升级选增益阶段开始时/每次选完 + 每次打开商店时 + 商店内购买/合成/卖出后；
 ///    战斗中途不存档，战斗阶段沿用上一波结束时写下的商店/升级存档
 /// 2. 读档阶段：战斗中退出 → 回到该波开始前的商店；商店退出 → 回到商店；选增益退出 → 回到选增益；
-/// 3. 删除时机：新游戏开始 / 通关（OnLevelCompleted）/ 暂停菜单"结束对局"——死亡保留存档可重试；
+/// 3. 删除时机：新游戏开始 / 暂停菜单"结束对局" / 胜利结算面板选"返回主菜单"——死亡与胜利当下都保留存档可重试；
 /// 4. 续玩入口：MyUIManager 主菜单"继续游戏"按钮调用 LoadAndContinue()；
 /// 5. 引用型资产按名字存储，读档时从 Resources 按名找回（资产改名会跳过该条目而不是崩档）。
 /// 本管理器不依赖场景引用，由 MyUIManager 在初始化时 GetOrCreateInstance() 懒创建。
@@ -16,6 +16,8 @@ using UnityEngine;
 public class SaveManager : MonoBaseManager<SaveManager>
 {
     const string SaveFileName = "run_save.json";
+    /// <summary>出发备份：玩家点"出发"时把正式存档复制一份，重试/重新开始时再复制回去</summary>
+    const string BackupFileName = "run_save_backup.json";
 
     /// <summary>商品 SO 资源路径（与 ShopManager / WeaponSelectManager 保持一致）</summary>
     const string GoodsResourcesPath = "ScriptableObject/Goods";
@@ -36,6 +38,7 @@ public class SaveManager : MonoBaseManager<SaveManager>
     // 所以战斗阶段始终沿用上一波结束时写下的商店/升级存档，避免把半途的金钱/血量写进存档
 
     static string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
+    static string BackupPath => Path.Combine(Application.persistentDataPath, BackupFileName);
 
     // 读档时暂存的商店货架数据：等商店第一次弹出时由 ShopManager 取走并还原
     RunSaveData shopRestoreData;
@@ -45,7 +48,6 @@ public class SaveManager : MonoBaseManager<SaveManager>
         EventCenter.GetInstance().AddEventListener("OnStartGame", OnNewRunStarted);
         EventCenter.GetInstance().AddEventListener(ShopOpenedEvent, OnShopOpened);
         EventCenter.GetInstance().AddEventListener(UpgradePhaseEvent, OnUpgradePhaseStarted);
-        EventCenter.GetInstance().AddEventListener("OnLevelCompleted", DeleteSave);
     }
 
     private void OnDisable()
@@ -53,7 +55,6 @@ public class SaveManager : MonoBaseManager<SaveManager>
         EventCenter.GetInstance().RemoveEventListener("OnStartGame", OnNewRunStarted);
         EventCenter.GetInstance().RemoveEventListener(ShopOpenedEvent, OnShopOpened);
         EventCenter.GetInstance().RemoveEventListener(UpgradePhaseEvent, OnUpgradePhaseStarted);
-        EventCenter.GetInstance().RemoveEventListener("OnLevelCompleted", DeleteSave);
     }
 
     void OnNewRunStarted()
@@ -113,10 +114,72 @@ public class SaveManager : MonoBaseManager<SaveManager>
         try
         {
             if (File.Exists(SavePath)) File.Delete(SavePath);
+            if (File.Exists(BackupPath)) File.Delete(BackupPath);
         }
         catch (Exception e)
         {
             Debug.LogWarning($"SaveManager：删除存档失败 {e.Message}");
+        }
+    }
+
+    /// <summary>
+    /// 出发备份：玩家点"出发"进入战斗前，把当前正式存档复制一份到备份文件。
+    /// 之后无论战斗中怎么打，备份都停留在出发那一刻。
+    /// </summary>
+    public bool BackupSave()
+    {
+        try
+        {
+            if (!File.Exists(SavePath)) return false;
+            WriteBackupFile();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"SaveManager：备份存档失败 {e.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 写备份的唯一入口：先删掉旧备份再复制，确保磁盘上任何时候最多只存在一份备份文件。
+    /// </summary>
+    void WriteBackupFile()
+    {
+        if (File.Exists(BackupPath)) File.Delete(BackupPath);
+        File.Copy(SavePath, BackupPath);
+    }
+
+    /// <summary>
+    /// 还原出发备份：结算面板"重试 / 重新开始"时调用，把备份复制回正式存档，
+    /// 让这一局能以出发前的状态继续挑战（备份不存在或已随通关删除时不做任何事）。
+    /// </summary>
+    public bool RestoreBackup()
+    {
+        try
+        {
+            if (File.Exists(BackupPath))
+            {
+                // 备份 → 正式存档
+                File.Copy(BackupPath, SavePath, true);
+            }
+            else if (File.Exists(SavePath))
+            {
+                // 备份已不存在（例如刚通关被清档）：就用当前正式存档补一份，正式存档保持不变
+            }
+            else
+            {
+                return false;
+            }
+
+            // 还原后再留一份新的备份（同样先删旧备份再写），保持"正式 + 备份"两份始终存在，下一次重试还能继续用
+            WriteBackupFile();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"SaveManager：还原存档失败 {e.Message}");
+            return false;
         }
     }
 
@@ -136,6 +199,12 @@ public class SaveManager : MonoBaseManager<SaveManager>
     /// <param name="phase">存档所处阶段（RunSaveData.PhaseWave / PhaseShop / PhaseUpgrade）</param>
     public void SaveGame(int phase)
     {
+        // 战斗中拾取的金钱只是内存里的临时值：除了开局那张"本波重开"存档，
+        // 其他阶段都不在战斗过程中落盘，等波次结算（进升级/进商店）后再写
+        if (phase != RunSaveData.PhaseWave
+            && LevelManager.Instance != null
+            && LevelManager.Instance.IsWaveActive()) return;
+
         Player player = GameObject.Find("Player")?.GetComponent<Player>();
         if (player == null || player.playerStats == null)
         {

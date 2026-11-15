@@ -15,6 +15,11 @@ public class WeaponBase : MonoBehaviour//武器基类，挂载到武器上（子
     protected Vector2 direction;
     protected Enemy closestEnemy;
 
+    // 索敌节流：目标每 0.1 秒重新搜索一次，避免每帧遍历全部敌人
+    const float TargetSearchInterval = 0.1f;
+    float findTargetTimer;
+    float currentAimAngle;//当前已写入 transform 的朝向角度，角度变化很小时不再重复写入
+
     protected Animator anim;
 
     protected bool canMove;
@@ -233,13 +238,19 @@ public class WeaponBase : MonoBehaviour//武器基类，挂载到武器上（子
 
     protected virtual void Update()
     {
-        if (LevelManager.Instance.IsWaveActive())
-        {
-            FindCloseEnemy();
-            AimToEnemy();
+        if (!LevelManager.Instance.IsWaveActive()) return;
 
+        // 索敌降频：锁定目标每 0.1 秒刷新一次，瞄准仍逐帧跟随。
+        // 原来每帧对全部存活敌人做一次距离遍历，武器多、敌人多时是主要的脚本开销。
+        findTargetTimer -= Time.deltaTime;
+        if (findTargetTimer <= 0f || closestEnemy == null
+            || !closestEnemy.isActiveAndEnabled || closestEnemy.currentHealth <= 0f)
+        {
+            findTargetTimer = TargetSearchInterval;
+            FindCloseEnemy();
         }
 
+        AimToEnemy();
     }
 
     public void SetCanMove(bool canMove)
@@ -280,17 +291,23 @@ public class WeaponBase : MonoBehaviour//武器基类，挂载到武器上（子
 
     protected virtual void AimToEnemy() //武器朝向敌人
     {
-        if (closestEnemy == null && transform.rotation == Quaternion.identity)
-        { return; }
-        else if (closestEnemy == null && transform.rotation != Quaternion.identity)
+        if (closestEnemy == null)
         {
-            transform.rotation = Quaternion.identity;
+            if (transform.rotation != Quaternion.identity)
+            {
+                transform.rotation = Quaternion.identity;
+            }
+            currentAimAngle = 0f;
             return;
         }
-        //Debug.Log(closestEnemy);
+
         direction = (closestEnemy.transform.position - transform.position).normalized;//朝向向量，并标准化
 
         float angle=Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg;//弧度转角度
+
+        // 角度变化小于 0.2 度时不写 transform，避免每帧刷新所有武器的旋转
+        if (Mathf.Abs(Mathf.DeltaAngle(currentAimAngle, angle)) < 0.2f) return;
+        currentAimAngle = angle;
         transform.rotation= Quaternion.Euler(0,0,angle);
     }
 

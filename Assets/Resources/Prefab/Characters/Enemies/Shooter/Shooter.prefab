@@ -50,7 +50,7 @@ MonoBehaviour:
   preferredDistance: 7
   keepDistanceTolerance: 1
   enemyBulletPrefab: {fileID: 100000, guid: 9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e, type: 3}
-  fireInterval: 1.8
+  fireInterval: 2.4
   shootRange: 9
   muzzleOffset: 0.7
 --- !u!61 &100004

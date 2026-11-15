@@ -15,6 +15,10 @@ public class Projectile : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<Collider2D>();
+
+        // 子弹只做匀速直线运动，不需要动力学求解。改成 Kinematic 后物理求解器不再处理它们，
+        // 子弹数量多时能明显降低 Physics2D.Simulate 的耗时；velocity 对 Kinematic 刚体依旧生效。
+        if (rb != null) rb.bodyType = RigidbodyType2D.Kinematic;
     }
 
     protected virtual void OnEnable()

@@ -47,6 +47,11 @@ public class EnemyManager : MonoBaseManager<EnemyManager>//负责与LevelManager
 
     Transform playerTransform;//实际移动的玩家 Transform（Player 组件所在物体，缓存用）
 
+    // 复用列表：原来每次刷怪都新建一个 List 筛选普通敌人/可刷敌人，怪多时会产生大量小对象
+    readonly List<Stats_Enemy> normalEnemyCache = new List<Stats_Enemy>();
+    List<Stats_Enemy> normalEnemyCacheSource;
+    readonly List<Stats_Enemy> availableEnemyCache = new List<Stats_Enemy>();
+
     //游戏失败后停止刷怪标志
     private bool isGameFailed = false;
 
@@ -263,17 +268,31 @@ public class EnemyManager : MonoBaseManager<EnemyManager>//负责与LevelManager
         }
     }
 
-    void SpawnNormalEnemy()
+    /// <summary>
+    /// 取出本波普通敌人列表（按怪物池引用缓存，只在波次切换时重建一次）
+    /// </summary>
+    List<Stats_Enemy> GetNormalEnemyCache()
     {
-        List<Stats_Enemy> normalEnemyPool = new List<Stats_Enemy>();
-        foreach (var enemy in currentWaveEnemyPool) //选出怪物池中Normal的怪物
+        if (!ReferenceEquals(normalEnemyCacheSource, currentWaveEnemyPool))
         {
-            if (enemy.enemyType == EnemyType.Normal)
+            normalEnemyCacheSource = currentWaveEnemyPool;
+            normalEnemyCache.Clear();
+            if (currentWaveEnemyPool != null)
             {
-                normalEnemyPool.Add(enemy);
+                foreach (var enemy in currentWaveEnemyPool)
+                {
+                    if (enemy != null && enemy.enemyType == EnemyType.Normal)
+                        normalEnemyCache.Add(enemy);
+                }
             }
         }
-        if (normalEnemyPool == null || normalEnemyPool.Count == 0)
+        return normalEnemyCache;
+    }
+
+    void SpawnNormalEnemy()
+    {
+        List<Stats_Enemy> normalEnemyPool = GetNormalEnemyCache();
+        if (normalEnemyPool.Count == 0)
         {
             Debug.LogWarning($"EnemyManager:当前波次没有普通敌人，请检查配置");
             return;
@@ -300,6 +319,15 @@ public class EnemyManager : MonoBaseManager<EnemyManager>//负责与LevelManager
     /// 获取刷怪矩形的左下/右上边界：优先取参考点（如 BorderPoints）所有子物体的位置，
     /// 没有参考点时回退到以场地中心为原点的半宽/半高。
     /// </summary>
+    /// <summary>
+    /// 场地边界（世界坐标矩形），供子弹等需要判断越界回收的对象使用
+    /// </summary>
+    public Rect GetMapBounds()
+    {
+        GetSpawnBounds(out Vector2 min, out Vector2 max);
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
     void GetSpawnBounds(out Vector2 min, out Vector2 max)
     {
         min = new Vector2(-spawnAreaHalfWidth, -spawnAreaHalfHeight);
@@ -383,6 +411,9 @@ public class EnemyManager : MonoBaseManager<EnemyManager>//负责与LevelManager
         }
         PoolManager.GetInstance().GetObj(gameObject, (obj) =>
         {
+            // 实例化出来的克隆体名字带 "(Clone)"，回收时按 mark.name 入池会变成另一个抽屉，
+            // 导致刷怪标记永远命中不了池、每次刷怪都重新实例化。这里统一改回预制体名。
+            obj.name = gameObject.name;
             obj.transform.position = position;
             PushShineMark(shineTime, obj, callBack);
         });
@@ -424,8 +455,9 @@ public class EnemyManager : MonoBaseManager<EnemyManager>//负责与LevelManager
     Stats_Enemy SelectEnemyByWeight(List<Stats_Enemy> currentPool) //按权重选取要刷的怪物
     {
         if (isGameFailed || currentPool == null) return null;
-        //选取未达到数量上限的敌人
-        List<Stats_Enemy> availableEnemies = new List<Stats_Enemy>();
+        //选取未达到数量上限的敌人（复用列表，避免每次刷怪都分配）
+        List<Stats_Enemy> availableEnemies = availableEnemyCache;
+        availableEnemies.Clear();
         int totalWeight = 0;
         foreach (Stats_Enemy enemy in currentPool )
         {
@@ -464,7 +496,7 @@ public class EnemyManager : MonoBaseManager<EnemyManager>//负责与LevelManager
         }
         // 真正生成前再校验一次波次状态：PoolManager.GetObj 的回调可能延迟一帧执行，
         // 期间波次可能已结束，此时不再生成敌人并把对象退回对象池。
-        System.Action<GameObject> finishSpawn = (obj) =>
+        UnityAction<GameObject> finishSpawn = (obj) =>
         {
             if (levelManager == null || !levelManager.IsWaveActive() || isGameFailed)
             {
@@ -490,11 +522,11 @@ public class EnemyManager : MonoBaseManager<EnemyManager>//负责与LevelManager
         //从PoolManager池取实例，注意StatID是否同
         if (PoolManager.GetInstance().CheckObj(enemyData.enemyID))
         {
-            PoolManager.GetInstance().GetObj(enemyData.enemyID, (obj) => finishSpawn(obj));
+            PoolManager.GetInstance().GetObj(enemyData.enemyID, finishSpawn);
         }
         else
         {
-            PoolManager.GetInstance().GetObj(enemyGameObject, (obj) => finishSpawn(obj));
+            PoolManager.GetInstance().GetObj(enemyGameObject, finishSpawn);
         }
     }
     #endregion

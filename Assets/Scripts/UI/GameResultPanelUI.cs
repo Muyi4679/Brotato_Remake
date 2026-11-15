@@ -25,6 +25,7 @@ public class GameResultPanelUI : MonoBehaviour
     Text statsText;
 
     bool isBound;//子物体是否已绑定
+    bool isWin;//当前结算面板是否展示胜利（胜利后存档暂不删除，等玩家选返回主菜单/新游戏再处理）
 
     void Awake()
     {
@@ -69,6 +70,7 @@ public class GameResultPanelUI : MonoBehaviour
         gameObject.SetActive(true);
         BindChildReferences();
 
+        isWin = win;
         Time.timeScale = 0f;
 
         if (titleText != null)
@@ -112,6 +114,9 @@ public class GameResultPanelUI : MonoBehaviour
 
     void OnClickMainMenu()
     {
+        // 胜利后存档（正式档 + 备份）留到这一刻再清理；失败时保留存档，玩家仍可从主菜单"继续游戏"
+        if (isWin) SaveManager.GetOrCreateInstance().DeleteSave();
+
         gameObject.SetActive(false);
         Time.timeScale = 1f;
         if (MyUIManager.Instance != null) MyUIManager.Instance.ReturnToMainMenu();
@@ -129,6 +134,9 @@ public class GameResultPanelUI : MonoBehaviour
     {
         gameObject.SetActive(false);
         Time.timeScale = 1f;
+
+        // 用"出发"时留下的备份覆盖正式存档，让这一局能以出发前的状态继续挑战
+        SaveManager.GetOrCreateInstance().RestoreBackup();
 
         MyUIManager ui = MyUIManager.Instance;
         if (ui != null)

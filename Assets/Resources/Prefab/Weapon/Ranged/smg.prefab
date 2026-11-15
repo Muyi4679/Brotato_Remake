@@ -48,7 +48,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   muzzlePosition: {fileID: 200021}
   fireDistance: 7
-  fireRate: 0.15
+  fireRate: 0.2
   bulletGameObject: {fileID: 910000001, guid: 3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b82, type: 3}
   bulletCount: 1
   spreadAngle: 0
@@ -68,10 +68,10 @@ MonoBehaviour:
   - 18
   - 26
   tierFireRate:
-  - 0.15
-  - 0.14
-  - 0.13
-  - 0.12
+  - 0.2
+  - 0.19
+  - 0.18
+  - 0.17
   tierFireDistance:
   - 7
   - 7.5

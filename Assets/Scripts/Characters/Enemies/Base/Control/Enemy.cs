@@ -1,7 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class Enemy : MonoBehaviour
 {
@@ -14,18 +14,39 @@ public class Enemy : MonoBehaviour
 
     protected Transform target;//要跟随的目标
 
+    // 所有敌人共用一个玩家引用：原来每个实例 Start 都调用 GameObject.Find("Player")，怪物多时开销明显
+    static Transform cachedPlayerTarget;
+    static readonly WaitForSeconds FlashWait = new WaitForSeconds(0.15f);
+    static readonly UnityAction<GameObject> EmptyCallback = _ => { };
+
     [HideInInspector]public Stats_Enemy enemyStats;
     [HideInInspector]public float currentHealth;
     [HideInInspector] public bool dropMoneyOnDeath = true;//本次死亡是否掉落金钱：被玩家击杀为 true，撞到玩家/波次清场为 false
     protected bool isDead = false;//是否已死亡（防止霰弹枪等多发子弹同一帧重复判定死亡、重复掉钱/自爆）
 
+    bool facingRight = true;//当前朝向，仅在翻转时写 transform.localScale
+    bool facingInitialized;
+
     protected virtual void Start()
     {
         anim = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
-        target = GameObject.Find("Player").transform;
+        target = GetPlayerTarget();
         sr = GetComponentInChildren<SpriteRenderer>();
         _originalColor = sr.color;
+    }
+
+    /// <summary>
+    /// 取玩家 Transform（带静态缓存，避免每个敌人都做一次全局查找）
+    /// </summary>
+    static Transform GetPlayerTarget()
+    {
+        if (cachedPlayerTarget == null)
+        {
+            GameObject playerObj = GameObject.Find("Player");
+            if (playerObj != null) cachedPlayerTarget = playerObj.transform;
+        }
+        return cachedPlayerTarget;
     }
 
     public virtual void EnemyStatChoose(string enemyModeName)
@@ -75,20 +96,21 @@ public class Enemy : MonoBehaviour
             return;
         }
         AudioManager.PlaySfx("enemy_hurt");
-        StopAllCoroutines();
-        if (gameObject.activeInHierarchy) 
+
+        // 受击闪红：同一时间只保留一段，不再每次命中都 StopAllCoroutines + 新建协程。
+        // （原写法在高射速/霰弹命中时每颗子弹都会产生一次协程分配，是主要的 GC 来源之一）
+        if (flashRedCoroutine == null && gameObject.activeInHierarchy)
         {
             flashRedCoroutine = StartCoroutine(FlashRed());
         }
-        
     }
 
     protected IEnumerator FlashRed()
     {
-        float flashTime = 0.15f;
         sr.color = Color.red;
-        yield return new WaitForSeconds(flashTime);
-        sr.color = _originalColor;
+        yield return FlashWait;
+        if (sr != null) sr.color = _originalColor;
+        flashRedCoroutine = null;
     }
 
     public virtual void Die() //死亡后回收到池子里面
@@ -102,7 +124,7 @@ public class Enemy : MonoBehaviour
             flashRedCoroutine = null;
         }
         sr.color = _originalColor;
-        CreateManager.GetInstance().Create("EnemyDieEffect", "Prefab/Effect/EnemyDieEffect/EnemyDieEffect", transform.position, (obj) => { });
+        CreateManager.GetInstance().Create("EnemyDieEffect", "Prefab/Effect/EnemyDieEffect/EnemyDieEffect", transform.position, EmptyCallback);
 
         // 只有玩家击杀才有震屏+顿帧；波次清场（清怪、撞死）不掉钱也不抖屏，避免整屏乱晃
         if (dropMoneyOnDeath)
@@ -118,17 +140,37 @@ public class Enemy : MonoBehaviour
 
     protected virtual void ChaseTarget() 
     {
-        if (target != null)
-        {
-            Vector3 direction = target.position - transform.position;
-            direction.Normalize();
-            { transform.position += direction * enemyStats.moveSpeed * Time.deltaTime; }
-        }
+        if (target == null || enemyStats == null) return;
+
+        Vector3 direction = target.position - transform.position;
+        float distance = direction.magnitude;
+        if (distance < 0.0001f) return;
+        direction /= distance;
+
+        // 刚体移动走 MovePosition：原来直接改 transform 会让物理引擎每帧重新同步刚体，怪物多时开销明显
+        Vector2 next = (Vector2)transform.position + (Vector2)direction * (enemyStats.moveSpeed * Time.fixedDeltaTime);
+        if (rb != null) rb.MovePosition(next);
+        else transform.position = next;
     }
 
     protected virtual void Flip() 
     {
-        var playerToTheRight=target.position.x>transform.position.x;
-        transform.localScale = new Vector2(playerToTheRight ? 1:-1 , 1);
+        if (target == null) return;
+
+        bool playerToTheRight = target.position.x > transform.position.x;
+        if (facingInitialized && facingRight == playerToTheRight) return;//朝向没变就不写 transform，避免每帧刷新缩放
+
+        facingInitialized = true;
+        facingRight = playerToTheRight;
+        Vector3 scale = transform.localScale;
+        float absX = Mathf.Abs(scale.x);
+        transform.localScale = new Vector3(playerToTheRight ? absX : -absX, scale.y, scale.z);
+    }
+
+    protected virtual void OnDisable()
+    {
+        // 回池时 Unity 会中止协程，这里同步清掉引用，避免下次受击误判"正在闪红"而不闪
+        flashRedCoroutine = null;
+        if (sr != null) sr.color = _originalColor;
     }
 }

@@ -12,7 +12,15 @@ public class DirectlyMoveProjectile : Projectile
     [Tooltip("飞行时的自转速度（度/秒），0 表示不旋转；手里剑这类投掷武器用")]
     public float spinSpeed = 0f;
 
-    Coroutine lifeTimeCoroutine;
+    [Tooltip("越出场地边界多远之后回收（世界单位）：子弹飞出地图一点点就归还对象池，不必等存活时间结束")]
+    public float outOfBoundsMargin = 1.5f;
+
+    // 场地边界只需要向 EnemyManager 取一次（它以 BorderPoints 为准），所有子弹共用
+    static Rect cachedMapBounds;
+    static bool hasMapBounds;
+
+    // 用计时器代替协程：每次开火都 StartCoroutine 会持续产生托管分配，高射速时是主要的 GC 来源
+    float lifeTimer;
 
     // 同一颗子弹命中过的敌人，避免穿透时对同一敌人重复结算伤害
     readonly HashSet<Enemy> hitEnemies = new HashSet<Enemy>();
@@ -24,6 +32,43 @@ public class DirectlyMoveProjectile : Projectile
         {
             transform.Rotate(0f, 0f, spinSpeed * Time.deltaTime);
         }
+
+        if (lifeTimer > 0f)
+        {
+            lifeTimer -= Time.deltaTime;
+            if (lifeTimer <= 0f)
+            {
+                Recycle();
+                return;
+            }
+        }
+
+        //飞出地图边缘一点点就回收，避免子弹在场地外一直飞、占着池对象
+        if (IsOutOfMap()) Recycle();
+    }
+
+    bool IsOutOfMap()
+    {
+        if (!hasMapBounds)
+        {
+            EnemyManager manager = EnemyManager.Instance;
+            if (manager == null) return false;//拿不到场地边界时交给存活时间回收
+            cachedMapBounds = manager.GetMapBounds();
+            hasMapBounds = true;
+        }
+
+        Vector2 pos = transform.position;
+        return pos.x < cachedMapBounds.xMin - outOfBoundsMargin
+            || pos.x > cachedMapBounds.xMax + outOfBoundsMargin
+            || pos.y < cachedMapBounds.yMin - outOfBoundsMargin
+            || pos.y > cachedMapBounds.yMax + outOfBoundsMargin;
+    }
+
+    void Recycle()
+    {
+        lifeTimer = 0f;
+        rb.velocity = Vector2.zero;
+        PushThis();
     }
 
     protected override void OnEnable()
@@ -31,7 +76,7 @@ public class DirectlyMoveProjectile : Projectile
         base.OnEnable();
         hitEnemies.Clear();
         //movEffect.SetActive(true);
-        lifeTimeCoroutine = StartCoroutine(LifeTimeEnumerator());
+        lifeTimer = lifeTime;
     }
 
     protected override void OnDisable()
@@ -63,17 +108,12 @@ public class DirectlyMoveProjectile : Projectile
                     return;
                 }
 
-                if (lifeTimeCoroutine != null)
-                {
-                    StopCoroutine(lifeTimeCoroutine);
-                    lifeTimeCoroutine = null;
-                }
+                lifeTimer = 0f;
                 rb.velocity = Vector2.zero;
                 PushThis();
             }
             else
-            { Debug.LogError($"Bullet：{collision.name}的tag为Enemy但无挂载Enemy脚本，请重新配置！"); }
-            //movEffect.SetActive(false);
+            { Debug.LogError($"Bullet：{collision.name}的tag为Enemy但无挂载Enemy脚本，请重新配置！"); }            //movEffect.SetActive(false);
             //afterHitEffect.SetActive(true);
 
         }
@@ -88,26 +128,12 @@ public class DirectlyMoveProjectile : Projectile
 
     }
 
-    IEnumerator LifeTimeEnumerator()
-    {
-        yield return new WaitForSeconds(lifeTime);
-        //movEffect.SetActive(false);
-        rb.velocity = Vector2.zero;
-        PushThis();
-        lifeTimeCoroutine = null;
-    }
-
     protected override void Reset()
     {
         //movEffect.SetActive(false);
         //afterHitEffect.SetActive(false);
         hitEnemies.Clear();
-
-        if (lifeTimeCoroutine != null)
-        {
-            StopCoroutine(lifeTimeCoroutine);
-            lifeTimeCoroutine = null;
-        }
+        lifeTimer = 0f;
         transform.rotation = Quaternion.identity;//设置无旋转
         transform.position = Vector2.zero;
     }

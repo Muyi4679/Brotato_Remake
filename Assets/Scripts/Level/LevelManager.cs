@@ -207,6 +207,15 @@ public class LevelManager : MonoBaseManager<LevelManager>
 
 
     /// <summary>
+    /// 当前是否为最后一波：打完直接结算胜利，不再进升级选择与商店。
+    /// </summary>
+    public bool IsLastWave()
+    {
+        if (currentWaveData == null) return false;
+        return !waveDataDic.ContainsKey(currentWaveNumber + 1);
+    }
+
+    /// <summary>
     /// 开始下一波
     /// </summary>
     public void StartNextWave()
@@ -223,6 +232,15 @@ public class LevelManager : MonoBaseManager<LevelManager>
             //触发通关事件
             EventCenter.GetInstance().EventTrigger("OnLevelCompleted");
             return;
+        }
+
+        // 出发前存档并备份：正式存档记下"这一波开始前"的商店状态，
+        // 备份留一份副本，结算面板选"重试/重新开始"时用它还原
+        SaveManager saveManager = SaveManager.GetOrCreateInstance();
+        if (saveManager != null)
+        {
+            saveManager.SaveGame();
+            saveManager.BackupSave();
         }
 
         StartWave(nextWaveNumber);
@@ -307,6 +325,8 @@ public class LevelManager : MonoBaseManager<LevelManager>
         }
     }
 
+    int lastShownSeconds = -1;//上次写入 UI 的倒计时整数秒，避免每帧 ToString 产生垃圾并刷新 UI
+
     void GameTimeTextUpdate()
     {
         if (WaveDurationText == null)
@@ -316,12 +336,21 @@ public class LevelManager : MonoBaseManager<LevelManager>
         }
         if (isWaveActive)
         {
-            WaveDurationText.gameObject.SetActive(true);
-            WaveDurationText.text = ((int)waveRemainingTime).ToString();
+            if (!WaveDurationText.gameObject.activeSelf)
+                WaveDurationText.gameObject.SetActive(true);
+
+            int seconds = (int)waveRemainingTime;
+            if (seconds != lastShownSeconds)
+            {
+                lastShownSeconds = seconds;
+                WaveDurationText.text = seconds.ToString();
+            }
         }
         else
         {
-            WaveDurationText.gameObject.SetActive(false);
+            lastShownSeconds = -1;
+            if (WaveDurationText.gameObject.activeSelf)
+                WaveDurationText.gameObject.SetActive(false);
         }
     }
 
