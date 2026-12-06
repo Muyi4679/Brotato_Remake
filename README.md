@@ -1,4 +1,4 @@
-<h1 align="center">项目介绍</h1><br>
+<h1>项目介绍</h1><br>
 基于unity、C#开发的 2D Roguelite 自动射击游戏。包含完整的战斗、商店购买、波次生存及局外存档系统。<br>
 
 **实机演示：https://www.bilibili.com/video/BV1NKCgzwE6b**<br>
