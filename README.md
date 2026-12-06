@@ -1,5 +1,6 @@
+#项目介绍#
 基于unity、C#开发的 2D Roguelite 自动射击游戏。包含完整的战斗、商店购买、波次生存及局外存档系统。<br>
-实机演示：**https://www.bilibili.com/video/BV1NKCgzwE6b**<br>
+**实机演示：https://www.bilibili.com/video/BV1NKCgzwE6b**<br>
 **核心技术点**：<br>
 **架构解耦**：基于 C#，使用Action和泛型等实现了事件中心（EventCenter），彻底分离 UI 表现层与底层战斗逻辑。<br>
 **性能优化**：使用队列Queue构建泛型对象池，复用高频生成的子弹与敌人，大幅降低 GC 卡顿。<br>
