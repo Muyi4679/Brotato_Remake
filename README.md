@@ -2,7 +2,7 @@
 
 实机演示：**https://www.bilibili.com/video/BV1NKCgzwE6b**
 
-**核心技术点**：
+<br>**核心技术点**：<br>
 **架构解耦**：基于 C#，使用Action和泛型等实现了事件中心（EventCenter），彻底分离 UI 表现层与底层战斗逻辑。
 **性能优化**：使用队列Queue构建泛型对象池，复用高频生成的子弹与敌人，大幅降低 GC 卡顿。
 **数据驱动**：使用 ScriptableObject统一管理武器、敌人波次和道具配置，实现策划级的数据与代码分离。
