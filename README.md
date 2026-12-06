@@ -2,7 +2,6 @@
 <h1>项目介绍</h1>
 基于unity、C#开发的 2D Roguelite 自动射击游戏，还原了《土豆兄弟》的核心循环，包含完整的战斗、商店、波次生存及局外存档系统。<br>
 <img width="480" height="320" alt="项目截图" src="https://github.com/user-attachments/assets/890721aa-021b-49ba-a753-19ae2eccace2" />
-<img width="480" height="320" alt="项目截图1" src="https://github.com/user-attachments/assets/c512b80b-22a2-4ca4-a1bd-36a4c7f50433" />
 
 **实机演示：https://www.bilibili.com/video/BV1NKCgzwE6b**<br>
 
