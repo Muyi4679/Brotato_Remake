@@ -7,8 +7,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 启动预热：把"只发生一次"的重开销从进入战斗时移到主标题界面，避免开打后卡几秒。
 /// 1. 字体：中文动态字体的图集是第一次排版时才生成的，这里把所有 UI 文本的字符提前请求一遍；
-/// 2. 预制体：敌人/子弹/特效/金钱各实例化一次再回池，提前完成 Resources 加载与脚本初始化；
-/// 3. 音频：把音频库里的 clip 全部以 0 音量播一次，提前完成解码。
+/// 2. 预制体：敌人/子弹/特效/金钱各实例化一次再回池，提前完成 Resources 加载与脚本初始化。
 /// 通过 [RuntimeInitializeOnLoadMethod] 自动创建，不需要挂到场景物体上，也不改动场景文件。
 /// </summary>
 public class WarmupManager : MonoBehaviour
@@ -43,7 +42,6 @@ public class WarmupManager : MonoBehaviour
 
         yield return WarmupFonts();
         yield return WarmupPrefabs();
-        WarmupAudio();
 
         Destroy(gameObject);
     }
@@ -144,30 +142,13 @@ public class WarmupManager : MonoBehaviour
 
         GameObject obj = Instantiate(prefab);
         obj.name = key;
-        // 放到场地外，避免在标题界面上闪现一帧
-        obj.transform.position = new Vector3(0f, -1000f, 0f);
+        // 放到场地外并彼此错开：预热实例（敌人与子弹）若都在同一坐标，
+        // 物理第一帧就会互相判定命中，触发 enemy_hurt 等音效。
+        int index = warmObjects.Count;
+        obj.transform.position = new Vector3((index % 10) * 20f, -1000f - (index / 10) * 20f, 0f);
 
         warmObjects.Add(obj);
         warmKeys.Add(key);
-    }
-    #endregion
-
-    #region 音频
-    void WarmupAudio()
-    {
-        AudioManager audio = AudioManager.Instance;
-        if (audio == null || audio.library == null) return;
-
-        // 直接解码进内存，不走 AudioSource，避免播放通道激活时的咔嗒声
-        foreach (AudioLibrary.Entry entry in audio.library.entries)
-        {
-            if (entry == null || entry.clips == null) continue;
-            foreach (AudioClip clip in entry.clips)
-            {
-                if (clip != null && clip.loadType == AudioClipLoadType.DecompressOnLoad)
-                    clip.LoadAudioData();
-            }
-        }
     }
     #endregion
 }

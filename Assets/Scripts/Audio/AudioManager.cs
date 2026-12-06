@@ -106,6 +106,9 @@ public class AudioManager : MonoBaseManager<AudioManager>
         bgmSource.clip = bgmClip;
         bgmSource.Play();
         StartBgmFade(1f);
+
+        // 临时诊断：确认 BGM 是否在非战斗阶段被拉起，确认后可删除
+        Debug.Log($"[BGM] 开始播放 {bgmClip.name} 帧={Time.frameCount}", this);
     }
 
     /// <summary>淡出并停止 BGM</summary>
@@ -225,6 +228,9 @@ public class AudioManager : MonoBaseManager<AudioManager>
         sfxIndex = (sfxIndex + 1) % sfxPool.Length;
         src.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
         src.PlayOneShot(clip, entry.volume * volumeScale * SfxVolume);
+
+        // 临时诊断：定位"进大厅一段时间后莫名响一声"的来源，确认后可删除
+        Debug.Log($"[SFX] key={key} clip={clip.name} 音量={entry.volume * volumeScale * SfxVolume:F3} 帧={Time.frameCount}", this);
     }
     #endregion
 }
